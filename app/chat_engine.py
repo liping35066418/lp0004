@@ -74,6 +74,15 @@ class ChatEngine:
             return True
         return False
 
+    def update_single_script(self, emotion: str, index: int, new_text: str) -> bool:
+        if emotion in self.scripts and 0 <= index < len(self.scripts[emotion]):
+            old_text = self.scripts[emotion][index]
+            self.scripts[emotion][index] = new_text.strip()
+            self._save_scripts()
+            logger.info(f'更新话术 [{emotion}] #{index}: {old_text[:30]} -> {new_text[:30]}')
+            return True
+        return False
+
     def delete_script(self, emotion: str, index: int) -> bool:
         if emotion in self.scripts and 0 <= index < len(self.scripts[emotion]):
             removed = self.scripts[emotion].pop(index)

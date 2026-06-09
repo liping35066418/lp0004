@@ -2,6 +2,7 @@ import os
 import uuid
 import wave
 import struct
+import json
 from datetime import datetime
 from typing import List, Dict, Optional, Tuple
 import numpy as np
@@ -114,26 +115,40 @@ class RecordManager:
             logger.error(f'保存音频失败: {e}')
             return ''
 
-    def export_records(self, format_type: str = 'json') -> Tuple[str, str, bytes]:
+    def export_records(self, format_type: str = 'json', start_date: Optional[str] = None,
+                       end_date: Optional[str] = None) -> Tuple[str, str, bytes]:
+        records = self.records
+        if start_date:
+            records = [r for r in records if r.get('datetime_str', '') >= start_date]
+        if end_date:
+            records = [r for r in records if r.get('datetime_str', '') <= end_date + ' 23:59:59']
+
+        date_suffix = ''
+        if start_date or end_date:
+            sd = start_date or 'all'
+            ed = end_date or datetime.now().strftime('%Y%m%d')
+            date_suffix = f'_{sd}_{ed}'
+
         if format_type == 'json':
-            content = json.dumps(self.records_data, ensure_ascii=False, indent=2).encode('utf-8')
-            filename = f'records_export_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
+            data = {'records': records}
+            content = json.dumps(data, ensure_ascii=False, indent=2).encode('utf-8')
+            filename = f'records_export{date_suffix}_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
             mime = 'application/json'
         elif format_type == 'csv':
-            lines = ['ID,时间,用户文本,情绪,回复文本,置信度,情绪分布']
-            for r in self.records:
+            lines = ['时间,用户文本,情绪,置信度,AI回复']
+            for r in records:
+                emo_label = r.get('emotion_label') or r.get('emotion', '')
+                conf_pct = f"{round(r.get('confidence', 0) * 100, 1)}%"
                 row = [
-                    r.get('id', ''),
                     r.get('datetime_str', ''),
                     '"' + r.get('user_text', '').replace('"', '""') + '"',
-                    r.get('emotion', ''),
-                    '"' + r.get('reply_text', '').replace('"', '""') + '"',
-                    str(r.get('confidence', '')),
-                    '"' + str(r.get('emotion_scores', '')) + '"'
+                    emo_label,
+                    conf_pct,
+                    '"' + r.get('reply_text', '').replace('"', '""') + '"'
                 ]
                 lines.append(','.join(row))
             content = '\n'.join(lines).encode('utf-8-sig')
-            filename = f'records_export_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
+            filename = f'records_export{date_suffix}_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
             mime = 'text/csv'
         else:
             content = b''
@@ -146,9 +161,6 @@ class RecordManager:
         if filepath.exists():
             return str(filepath)
         return None
-
-
-import json
 
 
 class AudioFeatureExtractor:

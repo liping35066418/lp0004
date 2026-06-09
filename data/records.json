@@ -1,6 +1,134 @@
 {
   "records": [
     {
+      "id": "2dbfd840",
+      "timestamp": "2026-06-09T13:29:42.716692",
+      "datetime_str": "2026-06-09 13:29:42",
+      "user_text": "今天工作好累啊，好难过，真的好绝望好孤独...",
+      "emotion": "depressed",
+      "emotion_label": "低落",
+      "emotion_emoji": "😢",
+      "confidence": 0.893,
+      "emotion_scores": {
+        "happy": 0.0,
+        "irritated": 0.107,
+        "depressed": 0.893,
+        "neutral": 0.0
+      },
+      "reply_text": "我知道你现在很不容易，但请记住，无论多黑的夜都会过去的",
+      "audio_file": "",
+      "audio_features": {}
+    },
+    {
+      "id": "62b78470",
+      "timestamp": "2026-06-09T13:28:44.610467",
+      "datetime_str": "2026-06-09 13:28:44",
+      "user_text": "烦死了！今天怎么什么都不顺，气死我了！！！",
+      "emotion": "irritated",
+      "emotion_label": "烦躁",
+      "emotion_emoji": "😤",
+      "confidence": 0.917,
+      "emotion_scores": {
+        "happy": 0.0,
+        "irritated": 0.917,
+        "depressed": 0.083,
+        "neutral": 0.0
+      },
+      "reply_text": "我知道你现在很生气，但请相信一切都会过去的，我陪着你呢",
+      "audio_file": "",
+      "audio_features": {}
+    },
+    {
+      "id": "ce13d876",
+      "timestamp": "2026-06-09T13:28:33.008710",
+      "datetime_str": "2026-06-09 13:28:33",
+      "user_text": "太棒了！今天的考试我考了满分，好开心啊哈哈哈哈！",
+      "emotion": "happy",
+      "emotion_label": "开心",
+      "emotion_emoji": "😄",
+      "confidence": 1.0,
+      "emotion_scores": {
+        "happy": 1.0,
+        "irritated": 0.0,
+        "depressed": 0.0,
+        "neutral": 0.0
+      },
+      "reply_text": "你的开心都快溢出屏幕啦！今天遇到什么好事了呀？",
+      "audio_file": "",
+      "audio_features": {}
+    },
+    {
+      "id": "72a8ee59",
+      "timestamp": "2026-06-09T13:25:38.489159",
+      "datetime_str": "2026-06-09 13:25:38",
+      "user_text": "测试开心一下！",
+      "emotion": "neutral",
+      "emotion_label": "平淡",
+      "emotion_emoji": "😐",
+      "confidence": 0.76,
+      "emotion_scores": {
+        "happy": 0.24,
+        "irritated": 0.0,
+        "depressed": 0.0,
+        "neutral": 0.76
+      },
+      "reply_text": "了解啦，今天有什么计划吗？",
+      "audio_file": "",
+      "audio_features": {}
+    },
+    {
+      "id": "786d5414",
+      "timestamp": "2026-06-09T12:49:49.052493",
+      "datetime_str": "2026-06-09 12:49:49",
+      "user_text": "[语音消息]",
+      "emotion": "neutral",
+      "emotion_label": "平淡",
+      "emotion_emoji": "😐",
+      "confidence": 0.867,
+      "emotion_scores": {
+        "happy": 0.051,
+        "irritated": 0.041,
+        "depressed": 0.041,
+        "neutral": 0.867
+      },
+      "reply_text": "了解啦，今天有什么计划吗？",
+      "audio_file": "51b06633-468_20260609_124949.wav",
+      "audio_features": {
+        "pitch_mean": 262.49,
+        "pitch_std": 129.14,
+        "volume_mean": 0.0358,
+        "volume_std": 0.0907,
+        "speech_rate": 98.61,
+        "duration": 1.44
+      }
+    },
+    {
+      "id": "bf8afd97",
+      "timestamp": "2026-06-09T12:49:47.101757",
+      "datetime_str": "2026-06-09 12:49:47",
+      "user_text": "[语音消息]",
+      "emotion": "neutral",
+      "emotion_label": "平淡",
+      "emotion_emoji": "😐",
+      "confidence": 0.895,
+      "emotion_scores": {
+        "happy": 0.035,
+        "irritated": 0.023,
+        "depressed": 0.047,
+        "neutral": 0.895
+      },
+      "reply_text": "好哒，你今天过得怎么样呀？",
+      "audio_file": "55d5835c-38e_20260609_124947.wav",
+      "audio_features": {
+        "pitch_mean": 168.49,
+        "pitch_std": 88.28,
+        "volume_mean": 0.0023,
+        "volume_std": 0.003,
+        "speech_rate": 99.17,
+        "duration": 2.4
+      }
+    },
+    {
       "id": "5e49be17",
       "timestamp": "2026-06-09T10:10:09.504830",
       "datetime_str": "2026-06-09 10:10:09",

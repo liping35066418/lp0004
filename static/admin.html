@@ -591,20 +591,33 @@ async function loadScripts() {
   } catch(e) { console.error(e); }
 }
 
-function renderScripts() {
+function renderScripts(editingIdx = -1) {
   const list = document.getElementById('scriptList');
   const scripts = allScripts[currentEmo] || [];
   if (scripts.length === 0) {
     list.innerHTML = '<div class="empty-list">暂无话术，请添加</div>';
     return;
   }
-  list.innerHTML = scripts.map((s, i) => `
-    <div class="script-item ${currentEmo}">
-      <span class="idx">#${i + 1}</span>
-      <div class="text">${escapeHtml(s)}</div>
-      <button class="mini-btn del" onclick="delScript(${i})">删除</button>
-    </div>
-  `).join('');
+  list.innerHTML = scripts.map((s, i) => {
+    if (i === editingIdx) {
+      return `
+        <div class="script-item ${currentEmo}">
+          <span class="idx">#${i + 1}</span>
+          <input type="text" class="text" id="editInput-${i}" value="${escapeHtml(s)}"
+            style="flex:1;padding:8px 10px;border:2px solid #667eea;border-radius:6px;font-size:14px;outline:none;"
+            onkeydown="if(event.key==='Enter')saveEdit(${i});if(event.key==='Escape')renderScripts();">
+          <button class="mini-btn" style="background:#10b981;color:white" onclick="saveEdit(${i})">💾 保存</button>
+          <button class="mini-btn" style="background:#9ca3af;color:white" onclick="renderScripts()">取消</button>
+        </div>`;
+    }
+    return `
+      <div class="script-item ${currentEmo}">
+        <span class="idx">#${i + 1}</span>
+        <div class="text">${escapeHtml(s)}</div>
+        <button class="mini-btn view" onclick="editScript(${i})">✏️ 编辑</button>
+        <button class="mini-btn del" onclick="delScript(${i})">删除</button>
+      </div>`;
+  }).join('');
 }
 
 document.querySelectorAll('.emo-tab').forEach(tab => {
@@ -642,6 +655,35 @@ async function delScript(idx) {
     const d = await resp.json();
     if (d.success) { loadScripts(); toast('已删除'); }
   } catch(e) { toast('操作失败'); }
+}
+
+function editScript(idx) {
+  renderScripts(idx);
+  setTimeout(() => {
+    const inp = document.getElementById(`editInput-${idx}`);
+    if (inp) { inp.focus(); inp.select(); }
+  }, 50);
+}
+
+async function saveEdit(idx) {
+  const inp = document.getElementById(`editInput-${idx}`);
+  if (!inp) return;
+  const newText = inp.value.trim();
+  if (!newText) { toast('话术内容不能为空'); return; }
+  try {
+    const resp = await fetch(`${API}/scripts/${currentEmo}/${idx}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: newText })
+    });
+    const d = await resp.json();
+    if (d.success) {
+      toast('✅ 保存成功！刷新页面确认持久化');
+      loadScripts();
+    } else {
+      toast('保存失败');
+    }
+  } catch(e) { toast('请求失败'); }
 }
 
 function updateSensDisplay() {
@@ -882,7 +924,13 @@ async function clearAllRecords() {
 }
 
 function exportRecords(format) {
-  window.open(API + '/records/export?format=' + format, '_blank');
+  const start = document.getElementById('fStart').value;
+  const end = document.getElementById('fEnd').value;
+  const params = new URLSearchParams({ format });
+  if (start) params.append('start_date', start);
+  if (end) params.append('end_date', end);
+  window.open(API + '/records/export?' + params.toString(), '_blank');
+  toast('📥 导出已开始，请检查下载');
 }
 
 function playAudio(filename) {

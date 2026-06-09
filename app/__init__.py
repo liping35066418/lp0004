@@ -87,15 +87,23 @@ def analyze_speech():
 
         reply = chat_engine.get_reply(emotion, text)
 
-        result = {
+        record = {
             'user_text': text,
             'emotion': emotion,
             'emotion_label': EmotionAnalyzer.get_label(emotion),
             'emotion_emoji': EmotionAnalyzer.get_emoji(emotion),
             'confidence': round(confidence, 3),
             'emotion_scores': scores,
-            'reply': reply,
+            'reply_text': reply.get('text', ''),
+            'audio_file': '',
             'audio_features': audio_features or {}
+        }
+        record_id = record_manager.add_record(record)
+
+        result = {
+            'record_id': record_id,
+            **record,
+            'reply': reply
         }
 
         return jsonify(result)
@@ -203,7 +211,9 @@ def clear_records():
 @app.route('/api/records/export', methods=['GET'])
 def export_records():
     format_type = request.args.get('format', 'json')
-    filename, mime, content = record_manager.export_records(format_type)
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+    filename, mime, content = record_manager.export_records(format_type, start_date, end_date)
 
     from io import BytesIO
     return send_file(
@@ -243,6 +253,16 @@ def update_scripts(emotion):
     data = request.get_json() or {}
     scripts = data.get('scripts', [])
     success = chat_engine.update_scripts(emotion, scripts)
+    return jsonify({'success': success})
+
+
+@app.route('/api/scripts/<emotion>/<int:index>', methods=['PUT'])
+def update_single_script(emotion, index):
+    data = request.get_json() or {}
+    new_text = data.get('text', '').strip()
+    if not new_text:
+        return jsonify({'error': '话术内容不能为空'}), 400
+    success = chat_engine.update_single_script(emotion, index, new_text)
     return jsonify({'success': success})
 
 

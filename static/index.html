@@ -24,6 +24,7 @@
     text-align: center;
     padding: 20px 0;
     color: white;
+    position: relative;
   }
   .header h1 { font-size: 28px; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
   .header p { opacity: 0.9; font-size: 14px; }
@@ -33,6 +34,43 @@
     font-size: 12px;
     margin-top: 8px;
     display: inline-block;
+  }
+  .header .history-btn {
+    position: absolute;
+    top: 20px;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .header .history-btn:hover {
+    background: rgba(255,255,255,0.35);
+    transform: scale(1.08);
+  }
+  .header .history-btn .badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background: #ef4444;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
   }
   .main-card {
     background: white;
@@ -323,6 +361,282 @@
     background: #667eea;
     color: white;
   }
+
+  .drawer-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .drawer-overlay.show { display: block; opacity: 1; }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 480px;
+    max-width: 100%;
+    height: 100vh;
+    background: white;
+    z-index: 101;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -10px 0 40px rgba(0,0,0,0.15);
+  }
+  .drawer.show { transform: translateX(0); }
+
+  .drawer-header {
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drawer-header h2 { font-size: 18px; }
+  .drawer-header .close-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .drawer-header .close-btn:hover { background: rgba(255,255,255,0.35); }
+
+  .drawer-filter {
+    padding: 14px 20px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-chip {
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    background: white;
+    border: 1px solid #e0e0e0;
+    color: #666;
+    transition: all 0.2s;
+  }
+  .filter-chip:hover { border-color: #667eea; color: #667eea; }
+  .filter-chip.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-color: transparent;
+  }
+  .filter-chip.happy { color: #b45309; }
+  .filter-chip.happy.active { color: white; }
+  .filter-chip.neutral { color: #0e7490; }
+  .filter-chip.neutral.active { color: white; }
+  .filter-chip.irritated { color: #b91c1c; }
+  .filter-chip.irritated.active { color: white; }
+  .filter-chip.depressed { color: #374151; }
+  .filter-chip.depressed.active { color: white; }
+
+  .drawer-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+  }
+  .drawer-content::-webkit-scrollbar { width: 6px; }
+  .drawer-content::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+
+  .date-group {
+    padding: 16px 20px 8px;
+  }
+  .date-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #888;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .date-label .count {
+    background: #f0f0f0;
+    color: #666;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .history-item {
+    background: #fafbfc;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+  .history-item:hover {
+    background: white;
+    border-color: #e0e4ff;
+    box-shadow: 0 2px 10px rgba(102,126,234,0.1);
+  }
+  .history-item.expanded {
+    background: white;
+    border-color: #667eea;
+    box-shadow: 0 4px 16px rgba(102,126,234,0.15);
+  }
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .history-time { font-size: 11px; color: #999; }
+  .history-emo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .history-emo.happy { background: #fef3c7; color: #92400e; }
+  .history-emo.neutral { background: #cffafe; color: #155e75; }
+  .history-emo.irritated { background: #fee2e2; color: #991b1b; }
+  .history-emo.depressed { background: #e5e7eb; color: #374151; }
+
+  .history-text {
+    font-size: 13px;
+    color: #444;
+    line-height: 1.5;
+    margin-bottom: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .history-item.expanded .history-text { -webkit-line-clamp: unset; }
+  .history-text.user { color: #667eea; font-weight: 500; }
+  .history-reply {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    padding-left: 10px;
+    border-left: 2px solid #e0e0e0;
+  }
+  .history-item.expanded .history-reply { -webkit-line-clamp: unset; }
+
+  .history-detail {
+    display: none;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed #e0e0e0;
+  }
+  .history-item.expanded .history-detail { display: block; }
+  .detail-section {
+    margin-bottom: 12px;
+  }
+  .detail-section .d-label {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .detail-section .d-value {
+    font-size: 13px;
+    color: #333;
+    line-height: 1.6;
+  }
+  .scores-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 8px;
+    background: #fafafa;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  .score-row .val { font-weight: 600; }
+
+  .waveform-container {
+    width: 100%;
+    height: 60px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 8px;
+  }
+  .waveform-bar {
+    flex: 1;
+    background: linear-gradient(180deg, #667eea, #764ba2);
+    border-radius: 1px;
+    min-width: 2px;
+    transition: height 0.1s;
+  }
+  .waveform-bar.played { background: linear-gradient(180deg, #10b981, #34d399); }
+
+  .audio-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .play-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .play-btn:hover { transform: scale(1.08); }
+  .play-btn.playing { background: linear-gradient(135deg, #10b981, #34d399); }
+  .audio-duration {
+    font-size: 12px;
+    color: #888;
+    font-family: monospace;
+  }
+
+  .drawer-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+  }
+  .drawer-empty .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+  .drawer-empty h4 { color: #666; margin-bottom: 6px; }
+  .drawer-empty p { font-size: 13px; }
 </style>
 </head>
 <body>
@@ -331,6 +645,10 @@
     <h1>🎙️ 智能语音互动助手</h1>
     <p>支持实时语音识别 · 情绪分析 · 智能闲聊</p>
     <a href="/admin" class="admin-link">⚙️ 进入管理后台</a>
+    <button class="history-btn" onclick="toggleDrawer()" title="历史记录">
+      📋
+      <span class="badge" id="historyBadge" style="display:none">0</span>
+    </button>
   </div>
 
   <div class="main-card">
@@ -363,7 +681,7 @@
     </div>
 
     <div class="chat-area" id="chatArea">
-      <div class="empty-state">
+      <div class="empty-state" id="emptyState">
         <div class="icon">💬</div>
         <h3>开始你的对话吧！</h3>
         <p>点击下方麦克风按钮开始说话，或直接输入文字</p>
@@ -397,6 +715,29 @@
   </div>
 </div>
 
+<div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <h2>📋 历史对话记录</h2>
+    <button class="close-btn" onclick="toggleDrawer()">×</button>
+  </div>
+  <div class="drawer-filter" id="drawerFilter">
+    <div class="filter-chip active" data-emo="">全部</div>
+    <div class="filter-chip happy" data-emo="happy">😄 开心</div>
+    <div class="filter-chip neutral" data-emo="neutral">😐 平淡</div>
+    <div class="filter-chip irritated" data-emo="irritated">😤 烦躁</div>
+    <div class="filter-chip depressed" data-emo="depressed">😢 低落</div>
+  </div>
+  <div class="drawer-content" id="drawerContent">
+    <div class="drawer-empty">
+      <div class="icon">💭</div>
+      <h4>暂无历史记录</h4>
+      <p>发送第一条消息开始记录吧！</p>
+    </div>
+  </div>
+</div>
+
 <script>
 let mediaRecorder = null;
 let audioChunks = [];
@@ -404,6 +745,10 @@ let isRecording = false;
 let recognition = null;
 let liveTranscript = '';
 let messageCount = 0;
+let currentFilter = '';
+let allHistoryRecords = [];
+let playingAudio = null;
+let playingItemId = null;
 
 const API = '/api';
 
@@ -560,9 +905,10 @@ document.getElementById('textInput').addEventListener('keydown', (e) => {
 
 function showEmpty(show) {
   const area = document.getElementById('chatArea');
+  const empty = document.getElementById('emptyState');
   if (show) {
-    if (!area.querySelector('.empty-state')) {
-      area.innerHTML = `<div class="empty-state">
+    if (!empty) {
+      area.innerHTML = `<div class="empty-state" id="emptyState">
         <div class="icon">💬</div><h3>开始你的对话吧！</h3>
         <p>点击下方麦克风按钮开始说话，或直接输入文字</p>
         <div class="tips-row">
@@ -573,9 +919,14 @@ function showEmpty(show) {
         </div></div>`;
     }
   } else {
-    const es = area.querySelector('.empty-state');
-    if (es) es.remove();
+    if (empty) empty.remove();
   }
+}
+
+function parseTime(datetimeStr) {
+  if (!datetimeStr) return { date: '', time: '' };
+  const parts = datetimeStr.split(' ');
+  return { date: parts[0] || '', time: parts[1] ? parts[1].slice(0, 5) : '' };
 }
 
 function addMessage(role, text, opts = {}) {
@@ -605,7 +956,7 @@ function addMessage(role, text, opts = {}) {
 
 function escapeHtml(s) {
   const d = document.createElement('div');
-  d.textContent = s;
+  d.textContent = s == null ? '' : String(s);
   return d.innerHTML;
 }
 
@@ -627,8 +978,9 @@ function updateEmotionDisplay(emotion, scores, label, emoji, confidence) {
 }
 
 async function sendMessage(text, audioBlob) {
-  const metaUser = new Date().toLocaleTimeString('zh-CN', {hour: '2-digit', minute: '2-digit'});
-  addMessage('user', text, { meta: '👤 用户 · ' + metaUser });
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('zh-CN', {hour: '2-digit', minute: '2-digit'});
+  addMessage('user', text, { meta: '👤 用户 · ' + timeStr });
 
   const loadingId = 'loading-' + messageCount;
   showEmpty(false);
@@ -671,7 +1023,7 @@ async function sendMessage(text, audioBlob) {
       result.confidence
     );
 
-    const meta = `🤖 小助手 · ${new Date().toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'})}
+    const meta = `🤖 小助手 · ${timeStr}
       <span class="emotion-badge">${result.emotion_emoji || '😐'} ${result.emotion_label || '未知'} ·
       ${Math.round((result.confidence||0)*100)}%</span>`;
 
@@ -690,6 +1042,8 @@ async function sendMessage(text, audioBlob) {
         document.getElementById('statusHint').textContent = '需要允许浏览器访问麦克风权限';
       }, 2000);
     }
+
+    refreshHistory();
   } catch (err) {
     document.getElementById(loadingId).remove();
     addMessage('assistant', '抱歉，出现错误：' + err.message);
@@ -754,6 +1108,272 @@ function audioBufferToWav(buffer) {
   }
   return ab;
 }
+
+function toggleDrawer() {
+  const overlay = document.getElementById('drawerOverlay');
+  const drawer = document.getElementById('drawer');
+  overlay.classList.toggle('show');
+  drawer.classList.toggle('show');
+  if (drawer.classList.contains('show')) {
+    refreshHistory();
+  }
+}
+
+document.getElementById('drawerFilter').addEventListener('click', (e) => {
+  const chip = e.target.closest('.filter-chip');
+  if (!chip) return;
+  document.querySelectorAll('#drawerFilter .filter-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  currentFilter = chip.dataset.emo;
+  renderHistory();
+});
+
+async function refreshHistory() {
+  try {
+    const resp = await fetch(API + '/records?limit=1000');
+    const data = await resp.json();
+    allHistoryRecords = data.records || [];
+    const badge = document.getElementById('historyBadge');
+    if (allHistoryRecords.length > 0) {
+      badge.style.display = 'flex';
+      badge.textContent = allHistoryRecords.length > 99 ? '99+' : allHistoryRecords.length;
+    } else {
+      badge.style.display = 'none';
+    }
+    renderHistory();
+  } catch(e) { console.error(e); }
+}
+
+function renderHistory() {
+  const content = document.getElementById('drawerContent');
+  let records = allHistoryRecords;
+  if (currentFilter) {
+    records = records.filter(r => r.emotion === currentFilter);
+  }
+
+  if (records.length === 0) {
+    content.innerHTML = `
+      <div class="drawer-empty">
+        <div class="icon">💭</div>
+        <h4>${currentFilter ? '暂无该情绪的记录' : '暂无历史记录'}</h4>
+        <p>${currentFilter ? '换个筛选条件试试' : '发送第一条消息开始记录吧！'}</p>
+      </div>`;
+    return;
+  }
+
+  const groups = {};
+  records.forEach(r => {
+    const { date } = parseTime(r.datetime_str);
+    const key = date || '未知日期';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(r);
+  });
+
+  const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+  const emoMap = { happy: ['😄','开心'], neutral: ['😐','平淡'], irritated: ['😤','烦躁'], depressed: ['😢','低落'] };
+
+  let html = '';
+  for (const date of sortedDates) {
+    const items = groups[date];
+    html += `<div class="date-group">
+      <div class="date-label">
+        <span>📅 ${date}</span>
+        <span class="count">${items.length} 条</span>
+      </div>`;
+    items.forEach(r => {
+      const t = parseTime(r.datetime_str);
+      const emo = emoMap[r.emotion] || ['🤔','未知'];
+      const confPct = Math.round((r.confidence || 0) * 100);
+      html += `
+        <div class="history-item" data-id="${r.id}" onclick="expandHistory('${r.id}')">
+          <div class="history-header">
+            <span class="history-time">🕐 ${t.time}</span>
+            <span class="history-emo ${r.emotion}">${emo[0]} ${emo[1]} · ${confPct}%</span>
+          </div>
+          <div class="history-text user">👤 ${escapeHtml(r.user_text || '')}</div>
+          <div class="history-reply">🤖 ${escapeHtml(r.reply_text || '')}</div>
+          <div class="history-detail" id="detail-${r.id}">
+            <div class="detail-section">
+              <div class="d-label">情绪分布</div>
+              <div class="d-value">
+                <div class="scores-grid">
+                  ${['happy','neutral','irritated','depressed'].map(k => {
+                    const em = emoMap[k]; const v = Math.round(((r.emotion_scores||{})[k]||0) * 100);
+                    return `<div class="score-row"><span>${em[0]} ${em[1]}</span><span class="val">${v}%</span></div>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+            ${r.audio_file ? `
+            <div class="detail-section">
+              <div class="d-label">音频回放</div>
+              <div class="d-value">
+                <div class="waveform-container" id="waveform-${r.id}"></div>
+                <div class="audio-controls">
+                  <button class="play-btn" id="playbtn-${r.id}" onclick="event.stopPropagation(); playHistoryAudio('${r.id}', '${r.audio_file}')">▶</button>
+                  <span class="audio-duration" id="duration-${r.id}">00:00</span>
+                </div>
+              </div>
+            </div>` : ''}
+            ${Object.keys(r.audio_features||{}).length ? `
+            <div class="detail-section">
+              <div class="d-label">声学特征</div>
+              <div class="d-value" style="font-size:12px;color:#666">
+                基频: ${r.audio_features.pitch_mean||'-'}Hz · 语速: ${r.audio_features.speech_rate||'-'} · 时长: ${r.audio_features.duration||'-'}s
+              </div>
+            </div>` : ''}
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+  }
+  content.innerHTML = html;
+
+  document.querySelectorAll('.history-item').forEach(item => {
+    const id = item.dataset.id;
+    const r = allHistoryRecords.find(x => x.id === id);
+    if (r && r.audio_file) {
+      generateWaveform(id);
+    }
+  });
+}
+
+function expandHistory(id) {
+  const item = document.querySelector(`.history-item[data-id="${id}"]`);
+  if (item) item.classList.toggle('expanded');
+}
+
+function generateWaveform(recordId) {
+  const el = document.getElementById(`waveform-${recordId}`);
+  if (!el) return;
+  el.innerHTML = '';
+  const barCount = 50;
+  const seed = recordId.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+  for (let i = 0; i < barCount; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'waveform-bar';
+    const pseudo = Math.abs(Math.sin(seed + i * 0.7)) * 0.7 + Math.abs(Math.cos(seed + i * 1.3)) * 0.3;
+    bar.style.height = (10 + pseudo * 90) + '%';
+    el.appendChild(bar);
+  }
+}
+
+async function playHistoryAudio(recordId, filename) {
+  event && event.stopPropagation();
+  const btn = document.getElementById(`playbtn-${recordId}`);
+  const url = API + '/audio/' + filename;
+
+  if (playingItemId && playingItemId !== recordId && playingAudio) {
+    playingAudio.pause();
+    playingAudio.currentTime = 0;
+    const oldBtn = document.getElementById(`playbtn-${playingItemId}`);
+    if (oldBtn) oldBtn.textContent = '▶';
+    resetWaveformBars(playingItemId);
+  }
+
+  if (playingAudio && playingItemId === recordId && !playingAudio.paused) {
+    playingAudio.pause();
+    btn.textContent = '▶';
+    return;
+  }
+
+  if (!playingAudio || playingItemId !== recordId) {
+    playingAudio = new Audio(url);
+    playingItemId = recordId;
+
+    playingAudio.addEventListener('loadedmetadata', () => {
+      const dur = document.getElementById(`duration-${recordId}`);
+      if (dur) dur.textContent = formatTime(playingAudio.duration);
+    });
+
+    playingAudio.addEventListener('timeupdate', () => {
+      const dur = document.getElementById(`duration-${recordId}`);
+      if (dur) dur.textContent = formatTime(playingAudio.currentTime) + ' / ' + formatTime(playingAudio.duration);
+      updateWaveformProgress(recordId, playingAudio.currentTime / playingAudio.duration);
+    });
+
+    playingAudio.addEventListener('ended', () => {
+      btn.textContent = '▶';
+      resetWaveformBars(recordId);
+    });
+  }
+
+  try {
+    await playingAudio.play();
+    btn.textContent = '⏸';
+    btn.classList.add('playing');
+  } catch(e) { console.error(e); }
+}
+
+function updateWaveformProgress(recordId, progress) {
+  const container = document.getElementById(`waveform-${recordId}`);
+  if (!container) return;
+  const bars = container.querySelectorAll('.waveform-bar');
+  const playedCount = Math.floor(bars.length * progress);
+  bars.forEach((b, i) => {
+    if (i < playedCount) b.classList.add('played');
+    else b.classList.remove('played');
+  });
+}
+
+function resetWaveformBars(recordId) {
+  const container = document.getElementById(`waveform-${recordId}`);
+  if (!container) return;
+  container.querySelectorAll('.waveform-bar').forEach(b => b.classList.remove('played'));
+  const btn = document.getElementById(`playbtn-${recordId}`);
+  if (btn) btn.classList.remove('playing');
+}
+
+function formatTime(sec) {
+  if (!isFinite(sec)) return '00:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+async function loadRecentMessages() {
+  try {
+    const resp = await fetch(API + '/records?limit=20');
+    const data = await resp.json();
+    const records = (data.records || []).reverse();
+
+    if (records.length === 0) {
+      showEmpty(true);
+      return;
+    }
+
+    const emoMap = { happy: ['😄','开心'], neutral: ['😐','平淡'], irritated: ['😤','烦躁'], depressed: ['😢','低落'] };
+    let lastEmotion = null;
+    let lastScores = null;
+
+    records.forEach(r => {
+      const { time } = parseTime(r.datetime_str);
+      lastEmotion = r.emotion;
+      lastScores = r.emotion_scores;
+
+      addMessage('user', r.user_text || '', {
+        meta: '👤 用户 · ' + time
+      });
+
+      const emo = emoMap[r.emotion] || ['🤔','未知'];
+      const confPct = Math.round((r.confidence || 0) * 100);
+      const audioOpts = {};
+      if (r.audio_file) audioOpts.audioUrl = API + '/audio/' + r.audio_file;
+      const meta = `🤖 小助手 · ${time}
+        <span class="emotion-badge">${emo[0]} ${emo[1]} · ${confPct}%</span>`;
+      addMessage('assistant', r.reply_text || '', { meta, ...audioOpts });
+    });
+
+    if (lastEmotion && lastScores) {
+      const last = records[records.length - 1];
+      updateEmotionDisplay(lastEmotion, lastScores, last.emotion_label, last.emotion_emoji, last.confidence);
+    }
+  } catch(e) { console.error('加载历史消息失败:', e); }
+}
+
+loadRecentMessages();
+refreshHistory();
 </script>
 </body>
 </html>
