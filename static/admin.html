@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚙️ 智能语音服务 - 管理后台</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+    background: #f0f2f5;
+    color: #333;
+    min-height: 100vh;
+  }
+  .header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px 30px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  .header h1 { font-size: 22px; margin-bottom: 4px; }
+  .header p { opacity: 0.9; font-size: 13px; }
+  .header a {
+    color: rgba(255,255,255,0.9);
+    text-decoration: none;
+    font-size: 13px;
+    float: right;
+    margin-top: -30px;
+    padding: 6px 14px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 16px;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: white;
+    padding: 18px 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .stat-card .label { font-size: 12px; color: #888; margin-bottom: 8px; }
+  .stat-card .value { font-size: 26px; font-weight: 600; color: #333; }
+  .stat-card.happy .value { color: #f59e0b; }
+  .stat-card.neutral .value { color: #14b8a6; }
+  .stat-card.irritated .value { color: #ef4444; }
+  .stat-card.depressed .value { color: #6b7280; }
+  .stat-card.total .value { background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: white;
+    padding: 6px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    margin-bottom: 20px;
+    width: fit-content;
+  }
+  .tab {
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #666;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+  .tab:hover:not(.active) { background: #f5f5f5; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 17px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 .hint {
+    font-size: 12px;
+    color: #999;
+    font-weight: normal;
+  }
+  .form-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .form-row label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #555;
+    min-width: 120px;
+  }
+  .slider-wrap { flex: 1; min-width: 250px; }
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: #e9ecef;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(102,126,234,0.4);
+  }
+  .slider-value {
+    font-size: 20px;
+    font-weight: 600;
+    color: #667eea;
+    min-width: 60px;
+    text-align: right;
+  }
+  .desc-text {
+    font-size: 12px;
+    color: #888;
+    margin-top: 8px;
+    margin-left: 136px;
+  }
+  .btn {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(102,126,234,0.3); }
+  .btn-success { background: #10b981; color: white; }
+  .btn-success:hover { background: #059669; }
+  .btn-danger { background: #ef4444; color: white; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-ghost { background: #f3f4f6; color: #555; }
+  .btn-ghost:hover { background: #e5e7eb; }
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .emotion-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .emo-tab {
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    background: #f3f4f6;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .emo-tab.happy { color: #b45309; }
+  .emo-tab.neutral { color: #0e7490; }
+  .emo-tab.irritated { color: #b91c1c; }
+  .emo-tab.depressed { color: #374151; }
+  .emo-tab.default { color: #6d28d9; }
+  .emo-tab.active {
+    border-color: currentColor;
+    background: white;
+  }
+  .add-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .add-row input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .add-row input:focus { border-color: #667eea; }
+  .script-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+  .script-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #fafafa;
+    border-radius: 8px;
+    border-left: 3px solid #667eea;
+  }
+  .script-item.happy { border-left-color: #f59e0b; }
+  .script-item.neutral { border-left-color: #14b8a6; }
+  .script-item.irritated { border-left-color: #ef4444; }
+  .script-item.depressed { border-left-color: #6b7280; }
+  .script-item.default { border-left-color: #8b5cf6; }
+  .script-item .text { flex: 1; font-size: 14px; color: #444; line-height: 1.5; }
+  .script-item .idx {
+    font-size: 11px;
+    color: #999;
+    background: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-row select, .filter-row input {
+    padding: 8px 12px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+  }
+  .filter-row select:focus, .filter-row input:focus { border-color: #667eea; }
+  .records-table-wrap {
+    max-height: 500px;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    border-radius: 8px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    position: sticky; top: 0;
+    background: #f8f9fa;
+    padding: 12px 14px;
+    text-align: left;
+    font-weight: 600;
+    color: #555;
+    border-bottom: 1px solid #eee;
+    z-index: 1;
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f5f5f5;
+    color: #444;
+    vertical-align: top;
+  }
+  tr:hover { background: #fafbff; }
+  .emo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .emo-pill.happy { background: #fef3c7; color: #92400e; }
+  .emo-pill.neutral { background: #cffafe; color: #155e75; }
+  .emo-pill.irritated { background: #fee2e2; color: #991b1b; }
+  .emo-pill.depressed { background: #e5e7eb; color: #374151; }
+  .conf-bar {
+    display: inline-block;
+    width: 60px;
+    height: 6px;
+    background: #eee;
+    border-radius: 3px;
+    overflow: hidden;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+  .conf-bar > div {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+  }
+  .action-btns { display: flex; gap: 6px; }
+  .mini-btn {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: none;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .mini-btn.view { background: #dbeafe; color: #1e40af; }
+  .mini-btn.del { background: #fee2e2; color: #991b1b; }
+
+  .kw-group { margin-bottom: 20px; }
+  .kw-group h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .kw-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .kw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: #f0f4ff;
+    color: #4338ca;
+    border-radius: 16px;
+    font-size: 13px;
+  }
+  .kw-chip button {
+    background: none;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0;
+    line-height: 1;
+  }
+  .kw-chip button:hover { color: #ef4444; }
+
+  .modal-bg {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 14px;
+    padding: 28px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal h3 { font-size: 18px; margin-bottom: 20px; }
+  .modal .detail-row { margin-bottom: 14px; }
+  .modal .detail-row .dtl-label {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 4px;
+  }
+  .modal .detail-row .dtl-value {
+    font-size: 14px;
+    color: #333;
+    background: #fafafa;
+    padding: 10px 12px;
+    border-radius: 8px;
+    line-height: 1.6;
+  }
+  .score-detail {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .score-detail .sd-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    background: #fafafa;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .toast {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .kw-edit-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .kw-edit-row input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+  }
+  .empty-list {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>⚙️ 智能语音服务 - 管理后台</h1>
+  <p>话术库管理 · 情绪识别配置 · 对话记录管理</p>
+  <a href="/">← 返回主页</a>
+</div>
+
+<div class="container">
+  <div class="stats-row" id="statsRow"></div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="scripts">💬 话术库管理</div>
+    <div class="tab" data-tab="emotion">😊 情绪识别设置</div>
+    <div class="tab" data-tab="records">📋 对话记录</div>
+  </div>
+
+  <div class="panel active" id="panel-scripts">
+    <div class="card">
+      <h2>闲聊话术库 <span class="hint">根据情绪匹配不同风格的回复内容</span></h2>
+      <div class="emotion-tabs" id="emoTabs">
+        <div class="emo-tab happy active" data-emo="happy">😄 开心</div>
+        <div class="emo-tab neutral" data-emo="neutral">😐 平淡</div>
+        <div class="emo-tab irritated" data-emo="irritated">😤 烦躁</div>
+        <div class="emo-tab depressed" data-emo="depressed">😢 低落</div>
+        <div class="emo-tab default" data-emo="default">🔄 默认</div>
+      </div>
+      <div class="add-row">
+        <input type="text" id="newScriptText" placeholder="输入新的回复话术...">
+        <button class="btn btn-success" onclick="addScript()">+ 添加话术</button>
+      </div>
+      <div class="script-list" id="scriptList"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-emotion">
+    <div class="card">
+      <h2>情绪识别灵敏度 <span class="hint">数值越高，情绪识别越敏感（关键词权重越大）</span></h2>
+      <div class="form-row">
+        <label>识别灵敏度</label>
+        <div class="slider-wrap">
+          <input type="range" id="sensSlider" min="0.1" max="1" step="0.05" value="0.6" oninput="updateSensDisplay()">
+        </div>
+        <div class="slider-value" id="sensValue">0.60</div>
+      </div>
+      <div class="desc-text">
+        · 低灵敏度（0.1-0.4）：情绪倾向保守，多数情况判定为平淡<br>
+        · 中灵敏度（0.5-0.7）：推荐值，平衡准确性与敏感度<br>
+        · 高灵敏度（0.8-1.0）：容易被关键词触发，情绪波动明显
+      </div>
+      <div style="margin-top: 20px;">
+        <button class="btn btn-primary" onclick="saveSensitivity()">💾 保存灵敏度设置</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>情绪关键词配置 <span class="hint">自定义触发各情绪的关键词（命中越多，情绪权重越高）</span></h2>
+      <div id="keywordsArea"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-records">
+    <div class="card">
+      <h2>对话记录查询 <span class="hint">查看、筛选、导出所有互动记录</span></h2>
+      <div class="filter-row">
+        <select id="fEmotion">
+          <option value="">全部情绪</option>
+          <option value="happy">😄 开心</option>
+          <option value="neutral">😐 平淡</option>
+          <option value="irritated">😤 烦躁</option>
+          <option value="depressed">😢 低落</option>
+        </select>
+        <input type="date" id="fStart" placeholder="开始日期">
+        <input type="date" id="fEnd" placeholder="结束日期">
+        <button class="btn btn-primary" onclick="loadRecords()">🔍 查询</button>
+        <button class="btn btn-ghost" onclick="resetFilter()">重置</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-success" onclick="exportRecords('json')">📥 导出JSON</button>
+        <button class="btn btn-success" onclick="exportRecords('csv')">📥 导出CSV</button>
+        <button class="btn btn-danger" onclick="clearAllRecords()">🗑️ 清空全部</button>
+      </div>
+      <div class="records-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:150px">时间</th>
+              <th>用户消息</th>
+              <th style="width:100px">情绪</th>
+              <th>助手回复</th>
+              <th style="width:100px">音频</th>
+              <th style="width:140px">操作</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '/api';
+let currentEmo = 'happy';
+let allScripts = {};
+let allKeywords = {};
+let sensitivity = 0.6;
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+async function loadAll() {
+  await Promise.all([loadStats(), loadScripts(), loadKeywords(), loadConfig(), loadRecords()]);
+}
+
+async function loadStats() {
+  try {
+    const resp = await fetch(API + '/config');
+    const data = await resp.json();
+    const s = data.stats || {};
+    const dist = s.emotion_distribution || {};
+    const emoLabels = { happy: '开心', neutral: '平淡', irritated: '烦躁', depressed: '低落' };
+    const statsHtml = `
+      <div class="stat-card total"><div class="label">总记录数</div><div class="value">${s.total || 0}</div></div>
+      <div class="stat-card happy"><div class="label">😄 ${emoLabels.happy}</div><div class="value">${dist.happy || 0}</div></div>
+      <div class="stat-card neutral"><div class="label">😐 ${emoLabels.neutral}</div><div class="value">${dist.neutral || 0}</div></div>
+      <div class="stat-card irritated"><div class="label">😤 ${emoLabels.irritated}</div><div class="value">${dist.irritated || 0}</div></div>
+      <div class="stat-card depressed"><div class="label">😢 ${emoLabels.depressed}</div><div class="value">${dist.depressed || 0}</div></div>
+    `;
+    document.getElementById('statsRow').innerHTML = statsHtml;
+  } catch(e) { console.error(e); }
+}
+
+async function loadConfig() {
+  try {
+    const resp = await fetch(API + '/config');
+    const data = await resp.json();
+    sensitivity = data.sensitivity || 0.6;
+    document.getElementById('sensSlider').value = sensitivity;
+    updateSensDisplay();
+  } catch(e) { console.error(e); }
+}
+
+async function loadScripts() {
+  try {
+    const resp = await fetch(API + '/scripts');
+    allScripts = await resp.json();
+    renderScripts();
+  } catch(e) { console.error(e); }
+}
+
+function renderScripts() {
+  const list = document.getElementById('scriptList');
+  const scripts = allScripts[currentEmo] || [];
+  if (scripts.length === 0) {
+    list.innerHTML = '<div class="empty-list">暂无话术，请添加</div>';
+    return;
+  }
+  list.innerHTML = scripts.map((s, i) => `
+    <div class="script-item ${currentEmo}">
+      <span class="idx">#${i + 1}</span>
+      <div class="text">${escapeHtml(s)}</div>
+      <button class="mini-btn del" onclick="delScript(${i})">删除</button>
+    </div>
+  `).join('');
+}
+
+document.querySelectorAll('.emo-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.emo-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentEmo = tab.dataset.emo;
+    renderScripts();
+  });
+});
+
+async function addScript() {
+  const input = document.getElementById('newScriptText');
+  const text = input.value.trim();
+  if (!text) { toast('请输入话术内容'); return; }
+  try {
+    const resp = await fetch(API + '/scripts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ emotion: currentEmo, text })
+    });
+    const d = await resp.json();
+    if (d.success) {
+      input.value = '';
+      loadScripts();
+      toast('添加成功');
+    } else { toast('添加失败（可能已存在）'); }
+  } catch(e) { toast('请求失败'); }
+}
+
+async function delScript(idx) {
+  if (!confirm('确定删除这条话术吗？')) return;
+  try {
+    const resp = await fetch(`${API}/scripts/${currentEmo}/${idx}`, { method: 'DELETE' });
+    const d = await resp.json();
+    if (d.success) { loadScripts(); toast('已删除'); }
+  } catch(e) { toast('操作失败'); }
+}
+
+function updateSensDisplay() {
+  const v = parseFloat(document.getElementById('sensSlider').value);
+  document.getElementById('sensValue').textContent = v.toFixed(2);
+}
+
+async function saveSensitivity() {
+  const v = parseFloat(document.getElementById('sensSlider').value);
+  try {
+    const resp = await fetch(API + '/config/sensitivity', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: v })
+    });
+    const d = await resp.json();
+    if (d.success) {
+      sensitivity = v;
+      toast('灵敏度已保存');
+      loadStats();
+    }
+  } catch(e) { toast('保存失败'); }
+}
+
+async function loadKeywords() {
+  try {
+    const resp = await fetch(API + '/emotion/keywords');
+    allKeywords = await resp.json();
+    renderKeywords();
+  } catch(e) { console.error(e); }
+}
+
+function renderKeywords() {
+  const area = document.getElementById('keywordsArea');
+  const emoMeta = {
+    happy: { label: '😄 开心', color: '#f59e0b' },
+    irritated: { label: '😤 烦躁', color: '#ef4444' },
+    depressed: { label: '😢 低落', color: '#6b7280' }
+  };
+  let html = '';
+  for (const [emo, meta] of Object.entries(emoMeta)) {
+    const kws = allKeywords[emo] || [];
+    html += `
+      <div class="kw-group">
+        <h3>${meta.label} 关键词（${kws.length}个）</h3>
+        <div class="kw-chips" id="kw-chips-${emo}">
+          ${kws.map((k, i) => `<span class="kw-chip">${escapeHtml(k)}<button onclick="delKw('${emo}', ${i})">×</button></span>`).join('')}
+          ${kws.length === 0 ? '<span style="color:#999;font-size:13px">暂无关键词</span>' : ''}
+        </div>
+        <div class="kw-edit-row">
+          <input type="text" id="kw-input-${emo}" placeholder="输入新关键词，回车添加" onkeydown="if(event.key==='Enter')addKw('${emo}')">
+          <button class="btn btn-primary" onclick="addKw('${emo}')">添加</button>
+          <button class="btn btn-success" onclick="saveKw('${emo}')">💾 保存全部</button>
+        </div>
+      </div>
+    `;
+  }
+  area.innerHTML = html;
+}
+
+function addKw(emo) {
+  const inp = document.getElementById('kw-input-' + emo);
+  const v = inp.value.trim();
+  if (!v) return;
+  if (!allKeywords[emo]) allKeywords[emo] = [];
+  if (!allKeywords[emo].includes(v)) {
+    allKeywords[emo].push(v);
+    renderKeywords();
+  }
+  inp.value = '';
+}
+
+function delKw(emo, idx) {
+  allKeywords[emo].splice(idx, 1);
+  renderKeywords();
+}
+
+async function saveKw(emo) {
+  try {
+    const resp = await fetch(API + '/emotion/keywords/' + emo, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ keywords: allKeywords[emo] || [] })
+    });
+    const d = await resp.json();
+    if (d.success) toast('关键词已保存');
+    else toast('保存失败');
+  } catch(e) { toast('请求失败'); }
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+async function loadRecords() {
+  const emo = document.getElementById('fEmotion').value;
+  const start = document.getElementById('fStart').value;
+  const end = document.getElementById('fEnd').value;
+  const params = new URLSearchParams({ limit: 500 });
+  if (emo) params.append('emotion', emo);
+  if (start) params.append('start_date', start);
+  if (end) params.append('end_date', end);
+  try {
+    const resp = await fetch(API + '/records?' + params.toString());
+    const d = await resp.json();
+    renderRecords(d.records || []);
+  } catch(e) { console.error(e); }
+}
+
+function resetFilter() {
+  document.getElementById('fEmotion').value = '';
+  document.getElementById('fStart').value = '';
+  document.getElementById('fEnd').value = '';
+  loadRecords();
+}
+
+function renderRecords(records) {
+  const tbody = document.getElementById('recordsBody');
+  if (records.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-list">暂无记录</td></tr>';
+    return;
+  }
+  const emoMap = { happy: ['😄', '开心'], neutral: ['😐', '平淡'], irritated: ['😤', '烦躁'], depressed: ['😢', '低落'] };
+  tbody.innerHTML = records.map(r => {
+    const conf = Math.round((r.confidence || 0) * 100);
+    const emo = emoMap[r.emotion] || ['🤔', '未知'];
+    return `
+      <tr>
+        <td style="font-size:12px;color:#666">${r.datetime_str || ''}</td>
+        <td style="max-width:250px">${escapeHtml((r.user_text||'').slice(0,60))}${(r.user_text||'').length>60?'...':''}</td>
+        <td>
+          <span class="emo-pill ${r.emotion}">${emo[0]} ${emo[1]}</span>
+          <div class="conf-bar"><div style="width:${conf}%"></div></div>
+        </td>
+        <td style="max-width:250px;color:#555">${escapeHtml((r.reply_text||'').slice(0,60))}${(r.reply_text||'').length>60?'...':''}</td>
+        <td>${r.audio_file ? `<button class="mini-btn view" onclick="playAudio('${r.audio_file}')">▶️ 播放</button>` : '<span style="color:#ccc">—</span>'}</td>
+        <td>
+          <div class="action-btns">
+            <button class="mini-btn view" onclick="viewDetail('${r.id}')">详情</button>
+            <button class="mini-btn del" onclick="delRecord('${r.id}')">删除</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function viewDetail(id) {
+  try {
+    const resp = await fetch(API + '/records/' + id);
+    const r = await resp.json();
+    if (!r || r.error) { toast('记录不存在'); return; }
+    const emoMap = { happy: ['😄', '开心'], neutral: ['😐', '平淡'], irritated: ['😤', '烦躁'], depressed: ['😢', '低落'] };
+    const emo = emoMap[r.emotion] || ['🤔', '未知'];
+    const scores = r.emotion_scores || {};
+    const af = r.audio_features || {};
+    const modal = document.getElementById('modalContent');
+    modal.innerHTML = `
+      <h3>📋 记录详情 #${r.id}</h3>
+      <div class="detail-row">
+        <div class="dtl-label">记录时间</div>
+        <div class="dtl-value">${r.datetime_str || ''}</div>
+      </div>
+      <div class="detail-row">
+        <div class="dtl-label">用户文本</div>
+        <div class="dtl-value" style="white-space:pre-wrap">${escapeHtml(r.user_text || '')}</div>
+      </div>
+      <div class="detail-row">
+        <div class="dtl-label">识别情绪</div>
+        <div class="dtl-value">
+          <span class="emo-pill ${r.emotion}">${emo[0]} ${emo[1]}</span>
+          &nbsp;置信度: ${Math.round((r.confidence||0)*100)}%
+        </div>
+      </div>
+      <div class="detail-row">
+        <div class="dtl-label">情绪分布</div>
+        <div class="dtl-value">
+          <div class="score-detail">
+            ${['happy','neutral','irritated','depressed'].map(k => {
+              const em = emoMap[k]; const v = Math.round((scores[k]||0)*100);
+              return `<div class="sd-item"><span>${em[0]} ${em[1]}</span><b>${v}%</b></div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="detail-row">
+        <div class="dtl-label">助手回复</div>
+        <div class="dtl-value" style="white-space:pre-wrap">${escapeHtml(r.reply_text || '')}</div>
+      </div>
+      <div class="detail-row">
+        <div class="dtl-label">音频</div>
+        <div class="dtl-value">
+          ${r.audio_file ? `<audio controls style="width:100%" src="${API}/audio/${r.audio_file}"></audio>` : '<span style="color:#999">无录音文件</span>'}
+        </div>
+      </div>
+      ${Object.keys(af).length ? `
+      <div class="detail-row">
+        <div class="dtl-label">声学特征</div>
+        <div class="dtl-value" style="font-size:12px;color:#666">
+          基频均值: ${af.pitch_mean||'-'}Hz · 基频标准差: ${af.pitch_std||'-'}<br>
+          音量均值: ${af.volume_mean||'-'} · 音量标准差: ${af.volume_std||'-'}<br>
+          语速估计: ${af.speech_rate||'-'}帧/s · 时长: ${af.duration||'-'}s
+        </div>
+      </div>` : ''}
+      <div style="text-align:right;margin-top:20px">
+        <button class="btn btn-ghost" onclick="closeModal()">关闭</button>
+        <button class="btn btn-danger" onclick="delRecord('${r.id}');closeModal();">删除记录</button>
+      </div>
+    `;
+    document.getElementById('modalBg').classList.add('show');
+  } catch(e) { toast('加载失败'); }
+}
+
+function closeModal() { document.getElementById('modalBg').classList.remove('show'); }
+
+async function delRecord(id) {
+  if (!confirm('确定删除该记录吗？')) return;
+  try {
+    const resp = await fetch(API + '/records/' + id, { method: 'DELETE' });
+    const d = await resp.json();
+    if (d.success) { loadRecords(); loadStats(); toast('已删除'); }
+  } catch(e) { toast('删除失败'); }
+}
+
+async function clearAllRecords() {
+  if (!confirm('⚠️ 确定要清空所有对话记录吗？此操作不可恢复！')) return;
+  if (!confirm('再次确认：将永久删除所有记录和音频文件！')) return;
+  try {
+    const resp = await fetch(API + '/records', { method: 'DELETE' });
+    const d = await resp.json();
+    if (d.success) { loadRecords(); loadStats(); toast(`已清空 ${d.deleted_count} 条记录`); }
+  } catch(e) { toast('操作失败'); }
+}
+
+function exportRecords(format) {
+  window.open(API + '/records/export?format=' + format, '_blank');
+}
+
+function playAudio(filename) {
+  const audio = new Audio(API + '/audio/' + filename);
+  audio.play();
+}
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s == null ? '' : String(s);
+  return d.innerHTML;
+}
+
+document.getElementById('newScriptText').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') addScript();
+});
+
+loadAll();
+</script>
+</body>
+</html>

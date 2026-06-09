@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎙️ 智能语音互动助手</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: #333;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .header {
+    text-align: center;
+    padding: 20px 0;
+    color: white;
+  }
+  .header h1 { font-size: 28px; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+  .header p { opacity: 0.9; font-size: 14px; }
+  .header .admin-link {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 12px;
+    margin-top: 8px;
+    display: inline-block;
+  }
+  .main-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .emotion-bar {
+    padding: 16px 24px;
+    background: linear-gradient(90deg, #f5f7fa 0%, #e4e8f0 100%);
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .current-emotion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .emotion-emoji {
+    font-size: 48px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+  .emotion-info h3 { font-size: 18px; color: #333; margin-bottom: 4px; }
+  .emotion-info .emotion-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .emotion-happy .emotion-tag { background: #fff3cd; color: #856404; }
+  .emotion-neutral .emotion-tag { background: #d1ecf1; color: #0c5460; }
+  .emotion-irritated .emotion-tag { background: #f8d7da; color: #721c24; }
+  .emotion-depressed .emotion-tag { background: #e2e3e5; color: #383d41; }
+  .emotion-scores { display: flex; gap: 12px; flex-wrap: wrap; }
+  .score-item {
+    background: white;
+    padding: 8px 14px;
+    border-radius: 10px;
+    min-width: 100px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .score-item .label { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .score-item .value {
+    height: 6px;
+    background: #f0f0f0;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .score-item .value div {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+  .score-happy .value div { background: linear-gradient(90deg, #ffd700, #ffa500); }
+  .score-neutral .value div { background: linear-gradient(90deg, #17a2b8, #20c997); }
+  .score-irritated .value div { background: linear-gradient(90deg, #dc3545, #ff6b6b); }
+  .score-depressed .value div { background: linear-gradient(90deg, #6c757d, #adb5bd); }
+  .chat-area {
+    flex: 1;
+    padding: 20px 24px;
+    overflow-y: auto;
+    max-height: 450px;
+    background: #fafbfc;
+  }
+  .chat-area::-webkit-scrollbar { width: 6px; }
+  .chat-area::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+  .message {
+    margin-bottom: 20px;
+    max-width: 80%;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .message.user {
+    margin-left: auto;
+    text-align: right;
+  }
+  .message-bubble {
+    display: inline-block;
+    padding: 12px 16px;
+    border-radius: 16px;
+    position: relative;
+    word-break: break-word;
+    line-height: 1.5;
+  }
+  .message.assistant .message-bubble {
+    background: white;
+    border: 1px solid #eee;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .message.user .message-bubble {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+  .message-meta {
+    font-size: 11px;
+    color: #999;
+    margin-top: 6px;
+  }
+  .message.user .message-meta { color: rgba(255,255,255,0.8); }
+  .emotion-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    background: rgba(255,255,255,0.2);
+  }
+  .audio-player {
+    margin-top: 8px;
+  }
+  .audio-player audio {
+    height: 30px;
+    width: 200px;
+  }
+  .input-area {
+    padding: 16px 24px 20px;
+    background: white;
+    border-top: 1px solid #eee;
+  }
+  .text-input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .text-input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .text-input:focus { border-color: #667eea; }
+  .btn-send {
+    padding: 0 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-send:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(102,126,234,0.4);
+  }
+  .voice-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 14px;
+  }
+  .record-btn {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #ee5a6f 0%, #f29263 100%);
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(238,90,111,0.4);
+    position: relative;
+  }
+  .record-btn:hover { transform: scale(1.05); }
+  .record-btn.recording {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    animation: recordPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes recordPulse {
+    0%, 100% { box-shadow: 0 4px 20px rgba(220,53,69,0.4); }
+    50% { box-shadow: 0 4px 30px rgba(220,53,69,0.8), 0 0 0 10px rgba(220,53,69,0.1); }
+  }
+  .record-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .voice-status {
+    text-align: center;
+    min-width: 120px;
+  }
+  .voice-status .status-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: #495057;
+  }
+  .voice-status .status-hint {
+    font-size: 11px;
+    color: #999;
+    margin-top: 2px;
+  }
+  .wave-visual {
+    flex: 1;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .wave-bar {
+    width: 4px;
+    background: linear-gradient(180deg, #667eea, #764ba2);
+    border-radius: 2px;
+    transition: height 0.1s ease;
+    height: 10%;
+  }
+  .wave-bar.active { background: linear-gradient(180deg, #ee5a6f, #f29263); }
+  .live-text {
+    padding: 8px 12px;
+    background: #fff3cd;
+    border: 1px dashed #ffc107;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #856404;
+    margin-top: 10px;
+    min-height: 36px;
+    display: none;
+  }
+  .live-text.active { display: block; }
+  .loading {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 16px;
+    background: white;
+    border-radius: 16px;
+    font-size: 13px;
+    color: #666;
+  }
+  .loading::after {
+    content: '';
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ddd;
+    border-top-color: #667eea;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+  }
+  .empty-state .icon { font-size: 56px; margin-bottom: 16px; }
+  .empty-state h3 { color: #666; margin-bottom: 8px; }
+  .tips-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 12px;
+  }
+  .tip-tag {
+    padding: 4px 12px;
+    background: rgba(102,126,234,0.1);
+    color: #667eea;
+    border-radius: 14px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tip-tag:hover {
+    background: #667eea;
+    color: white;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🎙️ 智能语音互动助手</h1>
+    <p>支持实时语音识别 · 情绪分析 · 智能闲聊</p>
+    <a href="/admin" class="admin-link">⚙️ 进入管理后台</a>
+  </div>
+
+  <div class="main-card">
+    <div class="emotion-bar" id="emotionBar">
+      <div class="current-emotion emotion-neutral">
+        <div class="emotion-emoji" id="emotionEmoji">😐</div>
+        <div class="emotion-info">
+          <h3 id="emotionLabel">等待互动</h3>
+          <span class="emotion-tag" id="emotionTag">暂无情绪</span>
+        </div>
+      </div>
+      <div class="emotion-scores">
+        <div class="score-item score-happy">
+          <div class="label">😄 开心 <span id="happyPct">0%</span></div>
+          <div class="value"><div id="happyBar" style="width:10%"></div></div>
+        </div>
+        <div class="score-item score-neutral">
+          <div class="label">😐 平淡 <span id="neutralPct">70%</span></div>
+          <div class="value"><div id="neutralBar" style="width:70%"></div></div>
+        </div>
+        <div class="score-item score-irritated">
+          <div class="label">😤 烦躁 <span id="irritatedPct">0%</span></div>
+          <div class="value"><div id="irritatedBar" style="width:10%"></div></div>
+        </div>
+        <div class="score-item score-depressed">
+          <div class="label">😢 低落 <span id="depressedPct">0%</span></div>
+          <div class="value"><div id="depressedBar" style="width:10%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+      <div class="empty-state">
+        <div class="icon">💬</div>
+        <h3>开始你的对话吧！</h3>
+        <p>点击下方麦克风按钮开始说话，或直接输入文字</p>
+        <div class="tips-row">
+          <span class="tip-tag" onclick="quickText('今天天气真好，太开心了！')">😊 说点开心的</span>
+          <span class="tip-tag" onclick="quickText('今天工作好累啊...')">😢 表达低落</span>
+          <span class="tip-tag" onclick="quickText('烦死了，怎么什么都不顺！')">😤 发泄烦躁</span>
+          <span class="tip-tag" onclick="quickText('你好，今天过得怎么样？')">😐 日常问候</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="text-input-row">
+        <input type="text" class="text-input" id="textInput" placeholder="输入消息，回车发送...">
+        <button class="btn-send" onclick="sendText()">发送</button>
+      </div>
+
+      <div class="live-text" id="liveText">正在识别：...</div>
+
+      <div class="voice-controls">
+        <div class="wave-visual" id="waveVisual"></div>
+        <button class="record-btn" id="recordBtn" onclick="toggleRecording()">🎙️</button>
+        <div class="wave-visual" id="waveVisual2"></div>
+      </div>
+      <div class="voice-status" style="text-align:center;margin-top:10px;">
+        <div class="status-text" id="statusText">点击麦克风开始录音</div>
+        <div class="status-hint" id="statusHint">需要允许浏览器访问麦克风权限</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let mediaRecorder = null;
+let audioChunks = [];
+let isRecording = false;
+let recognition = null;
+let liveTranscript = '';
+let messageCount = 0;
+
+const API = '/api';
+
+function initWave() {
+  ['waveVisual', 'waveVisual2'].forEach(id => {
+    const el = document.getElementById(id);
+    el.innerHTML = '';
+    for (let i = 0; i < 20; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'wave-bar';
+      el.appendChild(bar);
+    }
+  });
+}
+initWave();
+
+function animateWave() {
+  if (!isRecording) return;
+  document.querySelectorAll('.wave-bar').forEach((bar, i) => {
+    const h = Math.random() * 80 + 20;
+    bar.style.height = h + '%';
+    bar.classList.add('active');
+  });
+  requestAnimationFrame(() => setTimeout(animateWave, 100));
+}
+function resetWave() {
+  document.querySelectorAll('.wave-bar').forEach(bar => {
+    bar.style.height = '10%';
+    bar.classList.remove('active');
+  });
+}
+
+function initSpeechRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  recognition = new SR();
+  recognition.lang = 'zh-CN';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onresult = (e) => {
+    let interim = '';
+    let finalText = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const transcript = e.results[i][0].transcript;
+      if (e.results[i].isFinal) {
+        finalText += transcript;
+      } else {
+        interim += transcript;
+      }
+    }
+    const liveEl = document.getElementById('liveText');
+    liveEl.classList.add('active');
+    liveEl.textContent = '正在识别：' + (finalText || interim || '...');
+    if (finalText) {
+      liveTranscript = finalText.trim();
+    }
+  };
+  recognition.onerror = (e) => {
+    console.warn('语音识别警告:', e.error);
+  };
+  return recognition;
+}
+
+async function toggleRecording() {
+  const btn = document.getElementById('recordBtn');
+  const statusText = document.getElementById('statusText');
+  const statusHint = document.getElementById('statusHint');
+
+  if (!isRecording) {
+    try {
+      statusText.textContent = '正在初始化...';
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      audioChunks = [];
+      mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+      mediaRecorder.onstop = processRecording;
+      mediaRecorder.start(100);
+
+      initSpeechRecognition();
+      if (recognition) {
+        try { recognition.start(); } catch(e) {}
+      }
+
+      isRecording = true;
+      liveTranscript = '';
+      btn.classList.add('recording');
+      btn.textContent = '⏹️';
+      statusText.textContent = '🎤 正在录音...';
+      statusHint.textContent = '说完后再次点击按钮结束';
+      animateWave();
+    } catch (err) {
+      alert('无法访问麦克风：' + err.message + '\n请检查浏览器权限设置。');
+      statusText.textContent = '麦克风访问失败';
+    }
+  } else {
+    isRecording = false;
+    btn.classList.remove('recording');
+    btn.textContent = '🎙️';
+    statusText.textContent = '处理中...';
+    statusHint.textContent = '正在分析语音内容';
+
+    try { if (recognition) recognition.stop(); } catch(e) {}
+    try {
+      stream = mediaRecorder.stream;
+      stream.getTracks().forEach(t => t.stop());
+    } catch(e) {}
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    } else {
+      processRecording();
+    }
+    resetWave();
+  }
+}
+
+async function processRecording() {
+  const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+  const recognizedText = liveTranscript;
+  document.getElementById('liveText').classList.remove('active');
+  document.getElementById('liveText').textContent = '';
+
+  if (!recognizedText && audioBlob.size < 1000) {
+    document.getElementById('statusText').textContent = '未检测到语音，请重试';
+    document.getElementById('statusHint').textContent = '确保麦克风正常工作';
+    setTimeout(() => {
+      document.getElementById('statusText').textContent = '点击麦克风开始录音';
+      document.getElementById('statusHint').textContent = '需要允许浏览器访问麦克风权限';
+    }, 2000);
+    return;
+  }
+
+  const finalText = recognizedText || '[语音消息]';
+  await sendMessage(finalText, audioBlob);
+}
+
+function quickText(text) {
+  document.getElementById('textInput').value = text;
+  sendText();
+}
+
+function sendText() {
+  const input = document.getElementById('textInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  sendMessage(text, null);
+}
+
+document.getElementById('textInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') sendText();
+});
+
+function showEmpty(show) {
+  const area = document.getElementById('chatArea');
+  if (show) {
+    if (!area.querySelector('.empty-state')) {
+      area.innerHTML = `<div class="empty-state">
+        <div class="icon">💬</div><h3>开始你的对话吧！</h3>
+        <p>点击下方麦克风按钮开始说话，或直接输入文字</p>
+        <div class="tips-row">
+          <span class="tip-tag" onclick="quickText('今天天气真好，太开心了！')">😊 说点开心的</span>
+          <span class="tip-tag" onclick="quickText('今天工作好累啊...')">😢 表达低落</span>
+          <span class="tip-tag" onclick="quickText('烦死了，怎么什么都不顺！')">😤 发泄烦躁</span>
+          <span class="tip-tag" onclick="quickText('你好，今天过得怎么样？')">😐 日常问候</span>
+        </div></div>`;
+    }
+  } else {
+    const es = area.querySelector('.empty-state');
+    if (es) es.remove();
+  }
+}
+
+function addMessage(role, text, opts = {}) {
+  showEmpty(false);
+  messageCount++;
+  const area = document.getElementById('chatArea');
+  const div = document.createElement('div');
+  div.className = 'message ' + role;
+
+  let metaHtml = '';
+  if (opts.meta) metaHtml = `<div class="message-meta">${opts.meta}</div>`;
+
+  let audioHtml = '';
+  if (opts.audioUrl) {
+    audioHtml = `<div class="audio-player"><audio controls src="${opts.audioUrl}"></audio></div>`;
+  }
+
+  div.innerHTML = `
+    <div class="message-bubble">${escapeHtml(text)}</div>
+    ${audioHtml}
+    ${metaHtml}
+  `;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+  return div;
+}
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function updateEmotionDisplay(emotion, scores, label, emoji, confidence) {
+  const bar = document.getElementById('emotionBar');
+  bar.className = 'emotion-bar emotion-' + emotion;
+
+  document.getElementById('emotionEmoji').textContent = emoji || '😐';
+  document.getElementById('emotionLabel').textContent = label || '情绪分析';
+  document.getElementById('emotionTag').textContent =
+    (label || '未知') + ' · ' + Math.round((confidence || 0) * 100) + '%';
+
+  const map = { happy: '开心', neutral: '平淡', irritated: '烦躁', depressed: '低落' };
+  for (const [k, name] of Object.entries(map)) {
+    const v = Math.round((scores[k] || 0) * 100);
+    document.getElementById(k + 'Bar').style.width = v + '%';
+    document.getElementById(k + 'Pct').textContent = v + '%';
+  }
+}
+
+async function sendMessage(text, audioBlob) {
+  const metaUser = new Date().toLocaleTimeString('zh-CN', {hour: '2-digit', minute: '2-digit'});
+  addMessage('user', text, { meta: '👤 用户 · ' + metaUser });
+
+  const loadingId = 'loading-' + messageCount;
+  showEmpty(false);
+  const area = document.getElementById('chatArea');
+  const loadingDiv = document.createElement('div');
+  loadingDiv.className = 'message assistant';
+  loadingDiv.id = loadingId;
+  loadingDiv.innerHTML = '<div class="loading">小助手正在思考中</div>';
+  area.appendChild(loadingDiv);
+  area.scrollTop = area.scrollHeight;
+
+  try {
+    let result;
+    if (audioBlob) {
+      const fd = new FormData();
+      fd.append('text', text === '[语音消息]' ? '' : text);
+      const wavBlob = await convertToWav(audioBlob);
+      fd.append('audio', wavBlob, 'recording.wav');
+      const resp = await fetch(API + '/speech/full-process', { method: 'POST', body: fd });
+      result = await resp.json();
+    } else {
+      const resp = await fetch(API + '/speech/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+      result = await resp.json();
+      if (result.reply && !result.reply_text) {
+        result.reply_text = result.reply.text;
+      }
+    }
+
+    document.getElementById(loadingId).remove();
+
+    updateEmotionDisplay(
+      result.emotion,
+      result.emotion_scores,
+      result.emotion_label,
+      result.emotion_emoji,
+      result.confidence
+    );
+
+    const meta = `🤖 小助手 · ${new Date().toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'})}
+      <span class="emotion-badge">${result.emotion_emoji || '😐'} ${result.emotion_label || '未知'} ·
+      ${Math.round((result.confidence||0)*100)}%</span>`;
+
+    const audioOpts = {};
+    if (result.audio_file) {
+      audioOpts.audioUrl = API + '/audio/' + result.audio_file;
+    }
+    addMessage('assistant', result.reply_text || (result.reply && result.reply.text) || '嗯...',
+      { meta, ...audioOpts });
+
+    if (!audioBlob && result.record_id) {
+    } else if (audioBlob) {
+      document.getElementById('statusText').textContent = '✅ 处理完成';
+      setTimeout(() => {
+        document.getElementById('statusText').textContent = '点击麦克风开始录音';
+        document.getElementById('statusHint').textContent = '需要允许浏览器访问麦克风权限';
+      }, 2000);
+    }
+  } catch (err) {
+    document.getElementById(loadingId).remove();
+    addMessage('assistant', '抱歉，出现错误：' + err.message);
+    console.error(err);
+  }
+}
+
+async function convertToWav(webmBlob) {
+  try {
+    const arrayBuffer = await webmBlob.arrayBuffer();
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+    const wavBuffer = audioBufferToWav(audioBuffer);
+    audioCtx.close();
+    return new Blob([wavBuffer], { type: 'audio/wav' });
+  } catch (e) {
+    console.warn('WAV转换失败，使用原始格式:', e);
+    return webmBlob;
+  }
+}
+
+function audioBufferToWav(buffer) {
+  const numChannels = buffer.numberOfChannels;
+  const sampleRate = buffer.sampleRate;
+  const format = 1;
+  const bitDepth = 16;
+  const bytesPerSample = bitDepth / 8;
+  const blockAlign = numChannels * bytesPerSample;
+  const dataLength = buffer.length * blockAlign;
+  const bufferLength = 44 + dataLength;
+  const ab = new ArrayBuffer(bufferLength);
+  const view = new DataView(ab);
+
+  const writeStr = (offset, s) => {
+    for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+  };
+
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + dataLength, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, format, true);
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * blockAlign, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, bitDepth, true);
+  writeStr(36, 'data');
+  view.setUint32(40, dataLength, true);
+
+  const channels = [];
+  for (let i = 0; i < numChannels; i++) channels.push(buffer.getChannelData(i));
+
+  let offset = 44;
+  for (let i = 0; i < buffer.length; i++) {
+    for (let ch = 0; ch < numChannels; ch++) {
+      const sample = Math.max(-1, Math.min(1, channels[ch][i]));
+      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+      offset += 2;
+    }
+  }
+  return ab;
+}
+</script>
+</body>
+</html>

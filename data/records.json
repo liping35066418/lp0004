@@ -1,0 +1,23 @@
+{
+  "records": [
+    {
+      "id": "5e49be17",
+      "timestamp": "2026-06-09T10:10:09.504830",
+      "datetime_str": "2026-06-09 10:10:09",
+      "user_text": "太棒了！今天的考试我考了满分，好开心啊哈哈哈哈！",
+      "emotion": "happy",
+      "emotion_label": "开心",
+      "emotion_emoji": "😄",
+      "confidence": 1.0,
+      "emotion_scores": {
+        "happy": 1.0,
+        "irritated": 0.0,
+        "depressed": 0.0,
+        "neutral": 0.0
+      },
+      "reply_text": "关于「太棒了！今天的考试我考了满分，」，你的开心都快溢出屏幕啦！今天遇到什么好事了呀？",
+      "audio_file": "",
+      "audio_features": {}
+    }
+  ]
+}
