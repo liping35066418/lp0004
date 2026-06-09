@@ -53,6 +53,7 @@ def get_system_config():
         'sensitivity': config.get('emotion', {}).get('sensitivity', 0.6),
         'emotions': config.get('emotion', {}).get('emotions', []),
         'supported_emotions': chat_engine.get_supported_emotions(),
+        'scene_modes': chat_engine.get_scene_modes(),
         'stats': record_manager.get_statistics()
     })
 
@@ -78,6 +79,9 @@ def analyze_speech():
         data = request.get_json() or {}
         text = (data.get('text') or '').strip()
         audio_features = data.get('audio_features')
+        scene_mode = data.get('scene_mode', 'casual_chitchat')
+        original_text = data.get('original_text', '')
+        edited_text = data.get('edited_text', '')
 
         if not text:
             return jsonify({'error': '文本内容不能为空'}), 400
@@ -85,10 +89,12 @@ def analyze_speech():
         emotion, scores = emotion_analyzer.combined_analysis(text, audio_features)
         confidence = scores.get(emotion, 0.0)
 
-        reply = chat_engine.get_reply(emotion, text)
+        reply = chat_engine.get_reply(emotion, text, scene_mode)
 
         record = {
             'user_text': text,
+            'original_text': original_text or text,
+            'edited_text': edited_text or text,
             'emotion': emotion,
             'emotion_label': EmotionAnalyzer.get_label(emotion),
             'emotion_emoji': EmotionAnalyzer.get_emoji(emotion),
@@ -96,7 +102,8 @@ def analyze_speech():
             'emotion_scores': scores,
             'reply_text': reply.get('text', ''),
             'audio_file': '',
-            'audio_features': audio_features or {}
+            'audio_features': audio_features or {},
+            'scene_mode': scene_mode
         }
         record_id = record_manager.add_record(record)
 
@@ -118,6 +125,9 @@ def full_process():
     try:
         text = (request.form.get('text') or '').strip()
         audio_file = request.files.get('audio')
+        scene_mode = request.form.get('scene_mode', 'casual_chitchat')
+        original_text = request.form.get('original_text', '')
+        edited_text = request.form.get('edited_text', '')
 
         if not text and not audio_file:
             return jsonify({'error': '文本或音频至少提供一项'}), 400
@@ -149,10 +159,12 @@ def full_process():
 
         emotion, scores = emotion_analyzer.combined_analysis(text, audio_features if audio_features else None)
         confidence = scores.get(emotion, 0.0)
-        reply = chat_engine.get_reply(emotion, text)
+        reply = chat_engine.get_reply(emotion, text, scene_mode)
 
         record = {
             'user_text': text,
+            'original_text': original_text or text,
+            'edited_text': edited_text or text,
             'emotion': emotion,
             'emotion_label': EmotionAnalyzer.get_label(emotion),
             'emotion_emoji': EmotionAnalyzer.get_emoji(emotion),
@@ -160,7 +172,8 @@ def full_process():
             'emotion_scores': scores,
             'reply_text': reply.get('text', ''),
             'audio_file': audio_filename,
-            'audio_features': audio_features
+            'audio_features': audio_features,
+            'scene_mode': scene_mode
         }
         record_id = record_manager.add_record(record)
 
@@ -293,6 +306,48 @@ def update_keywords(emotion):
     save_json(str(BASE_DIR / 'config.json'), config)
 
     return jsonify({'success': True})
+
+
+@app.route('/api/scripts/test', methods=['POST'])
+def test_script():
+    try:
+        data = request.get_json() or {}
+        text = (data.get('text') or '').strip()
+        scene_mode = data.get('scene_mode', 'casual_chitchat')
+
+        if not text:
+            return jsonify({'error': '测试文本不能为空'}), 400
+
+        emotion, scores, detail = emotion_analyzer.analyze_text(text, return_detail=True)
+        confidence = scores.get(emotion, 0.0)
+        reply = chat_engine.get_reply(emotion, text, scene_mode)
+
+        hit_keywords_list = []
+        for emo, kws in detail.get('hit_keywords', {}).items():
+            for kw_item in kws:
+                hit_keywords_list.append({
+                    'emotion': emo,
+                    'emotion_label': EmotionAnalyzer.get_label(emo),
+                    'keyword': kw_item['keyword'],
+                    'count': kw_item['count']
+                })
+
+        return jsonify({
+            'input_text': text,
+            'emotion': emotion,
+            'emotion_label': EmotionAnalyzer.get_label(emotion),
+            'emotion_emoji': EmotionAnalyzer.get_emoji(emotion),
+            'confidence': round(confidence, 3),
+            'emotion_scores': scores,
+            'reply_text': reply.get('text', ''),
+            'hit_keywords': hit_keywords_list,
+            'detail': detail,
+            'scene_mode': scene_mode
+        })
+
+    except Exception as e:
+        logger.error(f'话术测试出错: {e}')
+        return jsonify({'error': str(e)}), 500
 
 
 def main():

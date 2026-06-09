@@ -30,6 +30,8 @@ class RecordManager:
             'id': record_id,
             'timestamp': timestamp,
             'datetime_str': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            'original_text': record.get('original_text', ''),
+            'edited_text': record.get('edited_text', ''),
             **record
         }
         self.records.insert(0, full_record)

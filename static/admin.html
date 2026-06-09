@@ -430,6 +430,206 @@
     color: #999;
     font-size: 14px;
   }
+
+  .scripts-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 900px) {
+    .scripts-layout { grid-template-columns: 1fr; }
+  }
+
+  .test-panel {
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    margin-bottom: 20px;
+  }
+  .test-panel h2 {
+    font-size: 17px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .test-input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .test-input-row input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .test-input-row input:focus { border-color: #667eea; }
+  .test-scene-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .test-scene-row .label {
+    font-size: 13px;
+    color: #666;
+    font-weight: 500;
+  }
+  .scene-chip {
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    background: #f3f4f6;
+    border: 2px solid transparent;
+    color: #666;
+    transition: all 0.2s;
+  }
+  .scene-chip:hover { border-color: #d1d5db; }
+  .scene-chip.active {
+    background: white;
+    border-color: #667eea;
+    color: #667eea;
+  }
+  .result-card {
+    background: #fafbfc;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+  .result-emotion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed #e0e0e0;
+  }
+  .result-emoji {
+    font-size: 44px;
+  }
+  .result-emotion-info h3 {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 4px;
+  }
+  .result-emotion-info .conf {
+    font-size: 13px;
+    color: #666;
+  }
+  .result-emotion-info .conf-bar {
+    display: inline-block;
+    width: 80px;
+    height: 6px;
+    background: #eee;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
+    overflow: hidden;
+  }
+  .result-emotion-info .conf-bar > div {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 3px;
+  }
+  .result-section {
+    margin-bottom: 14px;
+  }
+  .result-section .r-label {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .result-section .r-value {
+    font-size: 14px;
+    color: #333;
+    background: white;
+    padding: 10px 12px;
+    border-radius: 8px;
+    line-height: 1.5;
+    border: 1px solid #eee;
+  }
+  .score-bars {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .score-bar-item {
+    background: white;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #eee;
+  }
+  .score-bar-item .sb-label {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .score-bar-item .sb-bar {
+    height: 5px;
+    background: #f0f0f0;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .score-bar-item .sb-bar > div {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s;
+  }
+  .score-happy .sb-bar > div { background: linear-gradient(90deg, #ffd700, #ffa500); }
+  .score-neutral .sb-bar > div { background: linear-gradient(90deg, #17a2b8, #20c997); }
+  .score-irritated .sb-bar > div { background: linear-gradient(90deg, #dc3545, #ff6b6b); }
+  .score-depressed .sb-bar > div { background: linear-gradient(90deg, #6c757d, #adb5bd); }
+
+  .keywords-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .keyword-hit {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .keyword-hit.happy { background: #fef3c7; color: #92400e; }
+  .keyword-hit.neutral { background: #cffafe; color: #155e75; }
+  .keyword-hit.irritated { background: #fee2e2; color: #991b1b; }
+  .keyword-hit.depressed { background: #e5e7eb; color: #374151; }
+  .keyword-hit .count {
+    background: rgba(0,0,0,0.1);
+    padding: 0 6px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+  .no-hit {
+    font-size: 13px;
+    color: #999;
+    font-style: italic;
+  }
+  .test-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+  }
+  .test-empty .icon { font-size: 48px; margin-bottom: 10px; opacity: 0.5; }
+  .test-empty p { font-size: 13px; }
 </style>
 </head>
 <body>
@@ -449,20 +649,53 @@
   </div>
 
   <div class="panel active" id="panel-scripts">
-    <div class="card">
-      <h2>闲聊话术库 <span class="hint">根据情绪匹配不同风格的回复内容</span></h2>
-      <div class="emotion-tabs" id="emoTabs">
-        <div class="emo-tab happy active" data-emo="happy">😄 开心</div>
-        <div class="emo-tab neutral" data-emo="neutral">😐 平淡</div>
-        <div class="emo-tab irritated" data-emo="irritated">😤 烦躁</div>
-        <div class="emo-tab depressed" data-emo="depressed">😢 低落</div>
-        <div class="emo-tab default" data-emo="default">🔄 默认</div>
+    <div class="scripts-layout">
+      <div>
+        <div class="card">
+          <h2>💬 闲聊话术库 <span class="hint">根据情绪匹配不同风格的回复内容</span></h2>
+          <div class="emotion-tabs" id="emoTabs">
+            <div class="emo-tab happy active" data-emo="happy">😄 开心</div>
+            <div class="emo-tab neutral" data-emo="neutral">😐 平淡</div>
+            <div class="emo-tab irritated" data-emo="irritated">😤 烦躁</div>
+            <div class="emo-tab depressed" data-emo="depressed">😢 低落</div>
+            <div class="emo-tab default" data-emo="default">🔄 默认</div>
+          </div>
+          <div class="add-row">
+            <input type="text" id="newScriptText" placeholder="输入新的回复话术...">
+            <button class="btn btn-success" onclick="addScript()">+ 添加话术</button>
+          </div>
+          <div class="script-list" id="scriptList"></div>
+        </div>
       </div>
-      <div class="add-row">
-        <input type="text" id="newScriptText" placeholder="输入新的回复话术...">
-        <button class="btn btn-success" onclick="addScript()">+ 添加话术</button>
+
+      <div>
+        <div class="test-panel">
+          <h2>🧪 话术测试面板 <span class="hint">实时验证情绪识别和回复效果</span></h2>
+          <div class="test-input-row">
+            <input type="text" id="testInput" placeholder="输入模拟用户文本，例如：今天好开心！" onkeydown="if(event.key==='Enter')runTest()">
+            <button class="btn btn-primary" onclick="runTest()">🔍 测试</button>
+          </div>
+          <div class="test-scene-row">
+            <span class="label">场景模式：</span>
+            <div class="scene-chip active" data-scene="casual_chitchat" onclick="setTestScene('casual_chitchat')">💬 日常闲聊</div>
+            <div class="scene-chip" data-scene="mood_treehole" onclick="setTestScene('mood_treehole')">🌳 心情树洞</div>
+            <div class="scene-chip" data-scene="fun_qa" onclick="setTestScene('fun_qa')">🎮 趣味问答</div>
+          </div>
+          <div id="testResult">
+            <div class="test-empty">
+              <div class="icon">🧪</div>
+              <p>输入文本后点击「测试」按钮，<br>查看情绪识别结果和回复预览</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📊 匹配过程详解 <span class="hint">显示详细的关键词匹配和情绪评分</span></h2>
+          <div id="matchDetail">
+            <div class="empty-list">测试后将在此显示完整匹配过程</div>
+          </div>
+        </div>
       </div>
-      <div class="script-list" id="scriptList"></div>
     </div>
   </div>
 
@@ -543,6 +776,7 @@ let currentEmo = 'happy';
 let allScripts = {};
 let allKeywords = {};
 let sensitivity = 0.6;
+let testSceneMode = 'casual_chitchat';
 
 function toast(msg) {
   const t = document.getElementById('toast');
@@ -947,6 +1181,121 @@ function escapeHtml(s) {
 document.getElementById('newScriptText').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') addScript();
 });
+
+function setTestScene(scene) {
+  testSceneMode = scene;
+  document.querySelectorAll('.scene-chip').forEach(chip => {
+    chip.classList.toggle('active', chip.dataset.scene === scene);
+  });
+}
+
+async function runTest() {
+  const input = document.getElementById('testInput');
+  const text = input.value.trim();
+  if (!text) { toast('请输入测试文本'); return; }
+
+  try {
+    const resp = await fetch(API + '/scripts/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, scene_mode: testSceneMode })
+    });
+    const result = await resp.json();
+    if (result.error) { toast('测试失败：' + result.error); return; }
+    renderTestResult(result);
+  } catch(e) { toast('测试失败'); console.error(e); }
+}
+
+function renderTestResult(result) {
+  const confPct = Math.round((result.confidence || 0) * 100);
+  const scores = result.emotion_scores || {};
+  const emoMap = { happy: ['😄','开心'], neutral: ['😐','平淡'], irritated: ['😤','烦躁'], depressed: ['😢','低落'] };
+  const sceneLabel = { casual_chitchat: '日常闲聊', mood_treehole: '心情树洞', fun_qa: '趣味问答' }[result.scene_mode] || '日常闲聊';
+
+  const testResultEl = document.getElementById('testResult');
+  testResultEl.innerHTML = `
+    <div class="result-card">
+      <div class="result-emotion">
+        <div class="result-emoji">${result.emotion_emoji || '🤔'}</div>
+        <div class="result-emotion-info">
+          <h3>${result.emotion_label || '未知'}</h3>
+          <div class="conf">
+            置信度：${confPct}%
+            <span class="conf-bar"><div style="width:${confPct}%"></div></span>
+          </div>
+        </div>
+      </div>
+      <div class="result-section">
+        <div class="r-label">💬 AI回复预览（${sceneLabel}模式）</div>
+        <div class="r-value" style="color:var(--theme-primary,#667eea);font-weight:500;">${escapeHtml(result.reply_text || '')}</div>
+      </div>
+      <div class="result-section">
+        <div class="r-label">📝 用户输入</div>
+        <div class="r-value">${escapeHtml(result.input_text || '')}</div>
+      </div>
+    </div>
+  `;
+
+  const matchDetailEl = document.getElementById('matchDetail');
+  const hitKws = result.hit_keywords || [];
+  const detail = result.detail || {};
+
+  let kwHtml = '';
+  if (hitKws.length > 0) {
+    const emoGroups = {};
+    hitKws.forEach(kw => {
+      if (!emoGroups[kw.emotion]) emoGroups[kw.emotion] = [];
+      emoGroups[kw.emotion].push(kw);
+    });
+    const emoLabels = { happy: '开心', neutral: '平淡', irritated: '烦躁', depressed: '低落' };
+    for (const [emo, kws] of Object.entries(emoGroups)) {
+      kwHtml += `<div style="margin-bottom:10px">
+        <div style="font-size:12px;color:#666;margin-bottom:4px;font-weight:500">${emoLabels[emo] || emo}：</div>
+        <div class="keywords-list">
+          ${kws.map(k => `<span class="keyword-hit ${emo}">「${escapeHtml(k.keyword)}」<span class="count">×${k.count}</span></span>`).join('')}
+        </div>
+      </div>`;
+    }
+  } else {
+    kwHtml = '<div class="no-hit">未命中任何关键词，按默认规则判定</div>';
+  }
+
+  matchDetailEl.innerHTML = `
+    <div class="result-section">
+      <div class="r-label">🔑 命中关键词</div>
+      <div class="r-value">${kwHtml}</div>
+    </div>
+    <div class="result-section">
+      <div class="r-label">📊 各情绪得分</div>
+      <div class="r-value" style="background:transparent;padding:0;border:none;">
+        <div class="score-bars">
+          ${['happy','neutral','irritated','depressed'].map(k => {
+            const em = emoMap[k] || ['🤔','未知']; const v = Math.round((scores[k]||0) * 100);
+            return `<div class="score-bar-item score-${k}">
+              <div class="sb-label"><span>${em[0]} ${em[1]}</span><span>${v}%</span></div>
+              <div class="sb-bar"><div style="width:${v}%"></div></div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="result-section">
+      <div class="r-label">🔍 文本特征分析</div>
+      <div class="r-value" style="font-size:13px;color:#666">
+        感叹号：${detail.exclamation_count || 0} 个 &nbsp;·&nbsp;
+        问号：${detail.question_count || 0} 个 &nbsp;·&nbsp;
+        重复字符：${detail.repeat_chars || 0} 次 &nbsp;·&nbsp;
+        灵敏度：${(detail.sensitivity || 0).toFixed(2)}
+      </div>
+    </div>
+    <div class="result-section" style="margin-bottom:0">
+      <div class="r-label">✅ 最终判定</div>
+      <div class="r-value" style="background:#f0f9ff;border-color:#bae6fd;color:#0369a1;font-weight:500">
+        情绪「${result.emotion_label || '未知'}」得分最高（${confPct}%），匹配该情绪话术库
+      </div>
+    </div>
+  `;
+}
 
 loadAll();
 </script>

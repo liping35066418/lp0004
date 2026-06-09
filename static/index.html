@@ -5,12 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎙️ 智能语音互动助手</title>
 <style>
+  :root {
+    --theme-primary: #667eea;
+    --theme-secondary: #764ba2;
+    --theme-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--theme-gradient);
     min-height: 100vh;
     color: #333;
+    transition: background 0.5s ease;
   }
   .container {
     max-width: 900px;
@@ -71,6 +77,52 @@
     align-items: center;
     justify-content: center;
     padding: 0 5px;
+  }
+  .scene-selector {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 0 16px;
+    flex-wrap: wrap;
+  }
+  .scene-btn {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 2px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .scene-btn:hover {
+    background: rgba(255,255,255,0.25);
+    transform: translateY(-1px);
+  }
+  .scene-btn.active {
+    background: white;
+    color: var(--theme-primary);
+    border-color: white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .scene-btn .icon { margin-right: 4px; }
+  .text-input:focus { border-color: var(--theme-primary); }
+  .btn-send {
+    padding: 0 24px;
+    background: var(--theme-gradient);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-send:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(102,126,234,0.4);
   }
   .main-card {
     background: white;
@@ -177,7 +229,7 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.04);
   }
   .message.user .message-bubble {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--theme-gradient);
     color: white;
     border-bottom-right-radius: 4px;
   }
@@ -221,22 +273,6 @@
     font-size: 14px;
     outline: none;
     transition: border-color 0.2s;
-  }
-  .text-input:focus { border-color: #667eea; }
-  .btn-send {
-    padding: 0 24px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    border-radius: 12px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .btn-send:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(102,126,234,0.4);
   }
   .voice-controls {
     display: flex;
@@ -350,15 +386,15 @@
   }
   .tip-tag {
     padding: 4px 12px;
-    background: rgba(102,126,234,0.1);
-    color: #667eea;
+    background: rgba(102, 126, 234, 0.1);
+    color: var(--theme-primary);
     border-radius: 14px;
     font-size: 12px;
     cursor: pointer;
     transition: all 0.2s;
   }
   .tip-tag:hover {
-    background: #667eea;
+    background: var(--theme-gradient);
     color: white;
   }
 
@@ -392,7 +428,7 @@
 
   .drawer-header {
     padding: 20px 24px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--theme-gradient);
     color: white;
     display: flex;
     align-items: center;
@@ -433,7 +469,7 @@
   }
   .filter-chip:hover { border-color: #667eea; color: #667eea; }
   .filter-chip.active {
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: var(--theme-gradient);
     color: white;
     border-color: transparent;
   }
@@ -637,6 +673,145 @@
   .drawer-empty .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
   .drawer-empty h4 { color: #666; margin-bottom: 6px; }
   .drawer-empty p { font-size: 13px; }
+
+  .wave-bar {
+    width: 4px;
+    background: linear-gradient(180deg, var(--theme-primary), var(--theme-secondary));
+    border-radius: 2px;
+    transition: height 0.1s ease;
+    height: 10%;
+  }
+
+  .waveform-bar {
+    flex: 1;
+    background: linear-gradient(180deg, var(--theme-primary), var(--theme-secondary));
+    border-radius: 1px;
+    min-width: 2px;
+    transition: height 0.1s;
+  }
+
+  .play-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--theme-gradient);
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .edit-modal-bg {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .edit-modal-bg.show { display: flex; }
+  .edit-modal {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 520px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .edit-modal h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: #333;
+  }
+  .edit-modal .subtitle {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 16px;
+  }
+  .edit-label {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .edit-original {
+    background: #f8f9fa;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 14px;
+    border: 1px solid #e9ecef;
+    line-height: 1.5;
+  }
+  .edit-textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px 14px;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    resize: vertical;
+    font-family: inherit;
+    transition: border-color 0.2s;
+    line-height: 1.5;
+  }
+  .edit-textarea:focus { border-color: var(--theme-primary); }
+  .edit-hint {
+    font-size: 12px;
+    color: #888;
+    margin-top: 8px;
+  }
+  .edit-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    justify-content: flex-end;
+  }
+  .edit-btn {
+    padding: 10px 22px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .edit-btn.cancel {
+    background: #f3f4f6;
+    color: #555;
+  }
+  .edit-btn.cancel:hover { background: #e5e7eb; }
+  .edit-btn.confirm {
+    background: var(--theme-gradient);
+    color: white;
+  }
+  .edit-btn.confirm:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+  .text-diff-note {
+    font-size: 11px;
+    color: #f59e0b;
+    margin-top: 4px;
+  }
+  .original-text-note {
+    font-size: 11px;
+    color: #888;
+    font-style: italic;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
 </style>
 </head>
 <body>
@@ -648,6 +823,18 @@
     <button class="history-btn" onclick="toggleDrawer()" title="历史记录">
       📋
       <span class="badge" id="historyBadge" style="display:none">0</span>
+    </button>
+  </div>
+
+  <div class="scene-selector" id="sceneSelector">
+    <button class="scene-btn active" data-scene="casual_chitchat" onclick="switchScene('casual_chitchat')">
+      <span class="icon">💬</span>日常闲聊
+    </button>
+    <button class="scene-btn" data-scene="mood_treehole" onclick="switchScene('mood_treehole')">
+      <span class="icon">🌳</span>心情树洞
+    </button>
+    <button class="scene-btn" data-scene="fun_qa" onclick="switchScene('fun_qa')">
+      <span class="icon">🎮</span>趣味问答
     </button>
   </div>
 
@@ -738,6 +925,22 @@
   </div>
 </div>
 
+<div class="edit-modal-bg" id="editModalBg">
+  <div class="edit-modal">
+    <h3>✏️ 编辑识别文字</h3>
+    <p class="subtitle">语音识别结果可能不准确，请确认或修改后再发送</p>
+    <div class="edit-label">原始识别结果：</div>
+    <div class="edit-original" id="originalRecognizedText">-</div>
+    <div class="edit-label">修改后内容（可编辑）：</div>
+    <textarea class="edit-textarea" id="editedTextInput" placeholder="在此修改识别文字..."></textarea>
+    <div class="edit-hint">💡 修改后的内容将用于AI对话，原始识别文本会同时保存以便后续对比</div>
+    <div class="edit-actions">
+      <button class="edit-btn cancel" onclick="closeEditModal()">取消</button>
+      <button class="edit-btn confirm" onclick="confirmEditedText()">确认并发送</button>
+    </div>
+  </div>
+</div>
+
 <script>
 let mediaRecorder = null;
 let audioChunks = [];
@@ -749,8 +952,112 @@ let currentFilter = '';
 let allHistoryRecords = [];
 let playingAudio = null;
 let playingItemId = null;
+let currentScene = 'casual_chitchat';
+let sceneModesConfig = {};
+let pendingAudioBlob = null;
+let pendingOriginalText = '';
 
 const API = '/api';
+
+function applySceneTheme(sceneKey) {
+  const config = sceneModesConfig[sceneKey];
+  if (!config) return;
+  const theme = config.theme;
+  document.documentElement.style.setProperty('--theme-primary', theme.primary);
+  document.documentElement.style.setProperty('--theme-secondary', theme.secondary);
+  document.documentElement.style.setProperty('--theme-gradient', theme.gradient);
+}
+
+function switchScene(sceneKey) {
+  if (currentScene === sceneKey) return;
+  currentScene = sceneKey;
+
+  document.querySelectorAll('.scene-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.scene === sceneKey);
+  });
+
+  applySceneTheme(sceneKey);
+
+  const sceneConfig = sceneModesConfig[sceneKey];
+  const sceneName = sceneConfig ? sceneConfig.label : '';
+  const sceneIcon = sceneConfig ? sceneConfig.icon : '';
+
+  const chatArea = document.getElementById('chatArea');
+  chatArea.innerHTML = '';
+  messageCount = 0;
+  showEmpty(true);
+
+  updateEmotionDisplay('neutral', {happy: 0.1, neutral: 0.7, irritated: 0.1, depressed: 0.1}, '等待互动', '😐', 0);
+
+  try {
+    localStorage.setItem('currentScene', sceneKey);
+  } catch(e) {}
+
+  toast(`已切换到「${sceneIcon} ${sceneName}」模式，对话已清空`);
+}
+
+function showToast(msg, duration = 2000) {
+  let toastEl = document.getElementById('appToast');
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    toastEl.id = 'appToast';
+    toastEl.style.cssText = `
+      position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 10px;
+      font-size: 14px; z-index: 9999; opacity: 0; transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+    `;
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = msg;
+  toastEl.style.opacity = '1';
+  toastEl.style.transform = 'translateX(-50%) translateY(0)';
+  setTimeout(() => {
+    toastEl.style.opacity = '0';
+    toastEl.style.transform = 'translateX(-50%) translateY(-10px)';
+  }, duration);
+}
+
+function toast(msg) { showToast(msg); }
+
+function openEditModal(originalText, audioBlob) {
+  pendingOriginalText = originalText;
+  pendingAudioBlob = audioBlob;
+  document.getElementById('originalRecognizedText').textContent = originalText || '(无识别结果)';
+  document.getElementById('editedTextInput').value = originalText || '';
+  document.getElementById('editModalBg').classList.add('show');
+  setTimeout(() => {
+    document.getElementById('editedTextInput').focus();
+    document.getElementById('editedTextInput').select();
+  }, 100);
+}
+
+function closeEditModal() {
+  document.getElementById('editModalBg').classList.remove('show');
+  pendingAudioBlob = null;
+  pendingOriginalText = '';
+}
+
+function confirmEditedText() {
+  const editedText = document.getElementById('editedTextInput').value.trim();
+  const originalText = pendingOriginalText;
+  const audioBlob = pendingAudioBlob;
+
+  closeEditModal();
+
+  if (!editedText && (!audioBlob || audioBlob.size < 1000)) {
+    document.getElementById('statusText').textContent = '内容为空，请重试';
+    setTimeout(() => {
+      document.getElementById('statusText').textContent = '点击麦克风开始录音';
+    }, 2000);
+    return;
+  }
+
+  sendMessage(editedText || '[语音消息]', audioBlob, {
+    original_text: originalText,
+    edited_text: editedText
+  });
+}
 
 function initWave() {
   ['waveVisual', 'waveVisual2'].forEach(id => {
@@ -882,8 +1189,8 @@ async function processRecording() {
     return;
   }
 
-  const finalText = recognizedText || '[语音消息]';
-  await sendMessage(finalText, audioBlob);
+  const wavBlob = audioBlob.size >= 1000 ? await convertToWav(audioBlob) : null;
+  openEditModal(recognizedText || '', wavBlob);
 }
 
 function quickText(text) {
@@ -944,8 +1251,14 @@ function addMessage(role, text, opts = {}) {
     audioHtml = `<div class="audio-player"><audio controls src="${opts.audioUrl}"></audio></div>`;
   }
 
+  let textDiffHtml = '';
+  if (opts.original_text && opts.edited_text && opts.original_text !== opts.edited_text) {
+    textDiffHtml = `<div class="original-text-note">🔊 原始识别：「${escapeHtml(opts.original_text)}」</div>`;
+  }
+
   div.innerHTML = `
     <div class="message-bubble">${escapeHtml(text)}</div>
+    ${textDiffHtml}
     ${audioHtml}
     ${metaHtml}
   `;
@@ -977,10 +1290,14 @@ function updateEmotionDisplay(emotion, scores, label, emoji, confidence) {
   }
 }
 
-async function sendMessage(text, audioBlob) {
+async function sendMessage(text, audioBlob, extraOpts = {}) {
   const now = new Date();
   const timeStr = now.toLocaleTimeString('zh-CN', {hour: '2-digit', minute: '2-digit'});
-  addMessage('user', text, { meta: '👤 用户 · ' + timeStr });
+  addMessage('user', text, {
+    meta: '👤 用户 · ' + timeStr,
+    original_text: extraOpts.original_text,
+    edited_text: extraOpts.edited_text
+  });
 
   const loadingId = 'loading-' + messageCount;
   showEmpty(false);
@@ -997,15 +1314,22 @@ async function sendMessage(text, audioBlob) {
     if (audioBlob) {
       const fd = new FormData();
       fd.append('text', text === '[语音消息]' ? '' : text);
-      const wavBlob = await convertToWav(audioBlob);
-      fd.append('audio', wavBlob, 'recording.wav');
+      fd.append('audio', audioBlob, 'recording.wav');
+      fd.append('scene_mode', currentScene);
+      fd.append('original_text', extraOpts.original_text || text);
+      fd.append('edited_text', extraOpts.edited_text || text);
       const resp = await fetch(API + '/speech/full-process', { method: 'POST', body: fd });
       result = await resp.json();
     } else {
       const resp = await fetch(API + '/speech/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text })
+        body: JSON.stringify({
+          text,
+          scene_mode: currentScene,
+          original_text: extraOpts.original_text || text,
+          edited_text: extraOpts.edited_text || text
+        })
       });
       result = await resp.json();
       if (result.reply && !result.reply_text) {
@@ -1353,7 +1677,9 @@ async function loadRecentMessages() {
       lastScores = r.emotion_scores;
 
       addMessage('user', r.user_text || '', {
-        meta: '👤 用户 · ' + time
+        meta: '👤 用户 · ' + time,
+        original_text: r.original_text,
+        edited_text: r.edited_text
       });
 
       const emo = emoMap[r.emotion] || ['🤔','未知'];
@@ -1372,8 +1698,35 @@ async function loadRecentMessages() {
   } catch(e) { console.error('加载历史消息失败:', e); }
 }
 
-loadRecentMessages();
-refreshHistory();
+async function initApp() {
+  try {
+    const resp = await fetch(API + '/config');
+    const data = await resp.json();
+    if (data.scene_modes) {
+      sceneModesConfig = data.scene_modes;
+    }
+  } catch(e) { console.error('加载配置失败:', e); }
+
+  try {
+    const savedScene = localStorage.getItem('currentScene');
+    if (savedScene && sceneModesConfig[savedScene]) {
+      currentScene = savedScene;
+      document.querySelectorAll('.scene-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.scene === savedScene);
+      });
+      applySceneTheme(savedScene);
+    } else {
+      applySceneTheme('casual_chitchat');
+    }
+  } catch(e) {
+    applySceneTheme('casual_chitchat');
+  }
+
+  loadRecentMessages();
+  refreshHistory();
+}
+
+initApp();
 </script>
 </body>
 </html>

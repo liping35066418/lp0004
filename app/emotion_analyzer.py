@@ -36,21 +36,30 @@ class EmotionAnalyzer:
             self.keywords[emotion] = keywords
             logger.info(f'更新情绪关键词 [{emotion}]: {len(keywords)} 个')
 
-    def analyze_text(self, text: str) -> Tuple[str, Dict[str, float]]:
+    def analyze_text(self, text: str, return_detail: bool = False) -> Tuple[str, Dict[str, float]]:
         if not text or not text.strip():
-            return 'neutral', {'happy': 0.1, 'neutral': 0.7, 'irritated': 0.1, 'depressed': 0.1}
+            result = 'neutral', {'happy': 0.1, 'neutral': 0.7, 'irritated': 0.1, 'depressed': 0.1}
+            if return_detail:
+                return result[0], result[1], {'hit_keywords': {}, 'raw_scores': result[1]}
+            return result
 
         text_lower = text.lower()
         scores = {'happy': 0.0, 'irritated': 0.0, 'depressed': 0.0}
+        hit_keywords = {}
 
         for emotion, words in self.keywords.items():
             if emotion not in scores:
                 continue
             hit_count = 0
+            hit_list = []
             for kw in words:
                 if kw and kw in text_lower:
-                    hit_count += text_lower.count(kw)
+                    cnt = text_lower.count(kw)
+                    hit_count += cnt
+                    hit_list.append({'keyword': kw, 'count': cnt})
             scores[emotion] = min(1.0, hit_count * 0.4 * self.sensitivity)
+            if hit_list:
+                hit_keywords[emotion] = hit_list
 
         exclamation_count = text.count('!') + text.count('！')
         question_count = text.count('?') + text.count('？')
@@ -70,6 +79,7 @@ class EmotionAnalyzer:
                 scores['happy'] = min(1.0, scores['happy'] + 0.1 * self.sensitivity)
 
         total_specific = sum(scores.values())
+        raw_scores = dict(scores)
         if total_specific < 0.15 * self.sensitivity:
             scores['neutral'] = 0.7
         else:
@@ -82,6 +92,17 @@ class EmotionAnalyzer:
             normalized = {'happy': 0.1, 'neutral': 0.7, 'irritated': 0.1, 'depressed': 0.1}
 
         final_emotion = max(normalized, key=normalized.get)
+
+        if return_detail:
+            detail = {
+                'hit_keywords': hit_keywords,
+                'raw_scores': {k: round(v, 3) for k, v in raw_scores.items()},
+                'exclamation_count': exclamation_count,
+                'question_count': question_count,
+                'repeat_chars': repeat_chars,
+                'sensitivity': self.sensitivity
+            }
+            return final_emotion, normalized, detail
         return final_emotion, normalized
 
     def analyze_audio_features(self, features: Dict) -> Dict[str, float]:
